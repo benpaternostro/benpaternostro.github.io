@@ -226,3 +226,19 @@ a:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+.proj-pin {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 12px;
+  margin-top: 2px;
+  border-top: 1px solid var(--rule);
+}
+
+.proj-pin .proj-link {
+  margin-right: auto;
+}
+
+.proj-pin .proj-desc {
+  padding-bottom: 10px;
+}

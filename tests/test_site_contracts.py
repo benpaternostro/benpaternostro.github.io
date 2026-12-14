@@ -4,6 +4,7 @@ import json
 import re
 import struct
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -125,6 +126,27 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertIn("https://fishmore.app", self.home.links)
         self.assertIn("Fishmore", self.home.text)
         self.assertNotIn("angla.xyz", self.home_html)
+
+    def test_homepage_links_at_most_three_pinned_repos(self) -> None:
+        pins = json.loads((ROOT / "data/pinned.json").read_text(encoding="utf-8"))
+        repo_links = [link for link in self.home.links if link.startswith("https://github.com/")]
+        self.assertEqual([pin["url"] for pin in pins[:3]], repo_links)
+        self.assertLessEqual(len(repo_links), 3)
+        for pin in pins[:3]:
+            self.assertIn(pin["name"], self.home.text)
+
+    def test_pinned_repo_descriptions_stay_short(self) -> None:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import fetch_pins
+
+        self.assertEqual("Your Claude usage, where you can see it", fetch_pins.short("Your Claude usage, where you can see it"))
+        self.assertEqual(
+            "Solunar bite times calculator for fishing",
+            fetch_pins.short("Solunar bite times calculator for fishing - major/minor feeding periods, sun/moon times"),
+        )
+        nodes = [{"name": f"r{i}", "url": f"https://github.com/benpaternostro/r{i}", "description": None, "isPrivate": i == 0} for i in range(6)]
+        picked = fetch_pins.pick({"data": {"user": {"pinnedItems": {"nodes": nodes}}}})
+        self.assertEqual(["r1", "r2", "r3"], [repo["name"] for repo in picked])
 
     def test_homepage_lists_seven_companies_newest_first(self) -> None:
         self.assertEqual(["2026", "2025", "2024", "2023", "2020", "2019", "2016"], self.home.years)

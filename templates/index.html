@@ -76,8 +76,9 @@
 
   {% if resume.projects %}
   {% set project = resume.projects | first %}
+  {% set pins = load_data(path="data/pinned.json") | slice(end=3) %}
   <section id="projects" aria-labelledby="proj-h">
-    <h2 class="sec-h" id="proj-h">Side project</h2>
+    <h2 class="sec-h" id="proj-h">{% if pins %}Side projects{% else %}Side project{% endif %}</h2>
     {% if project.image %}
     {% set image = resize_image(path=project.image, width=720, op="fit_width", format="webp", quality=82) %}
     <a class="proj-shot" href="{{ project.url | safe }}" aria-label="Open {{ project.name }}">
@@ -88,6 +89,12 @@
       <a class="proj-link" href="{{ project.url | safe }}">{{ project.name }}</a>
       <p class="proj-desc">{{ project.short_summary | default(value=project.summary) }}</p>
     </div>
+    {% for pin in pins %}
+    <div class="proj-row proj-pin">
+      <a class="proj-link" href="{{ pin.url | safe }}">{{ pin.name }}</a>
+      {% if pin.note %}<p class="proj-desc">{{ pin.note }}</p>{% endif %}
+    </div>
+    {% endfor %}
   </section>
   {% endif %}
 </div>

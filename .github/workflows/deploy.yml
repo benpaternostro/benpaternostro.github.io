@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Daily at 05:17 Sydney summer time, so newly pinned repos show up on their own.
+    - cron: "17 18 * * *"
 
 permissions:
   contents: write
@@ -14,6 +17,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Read pinned repos from GitHub
+        run: python3 scripts/fetch_pins.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and deploy
         uses: shalzz/zola-deploy-action@v0.22.1
