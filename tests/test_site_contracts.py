@@ -122,6 +122,9 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertIn("mailto:contact@benpaternostro.com", self.home.links)
         self.assertIn("https://benpaternostro.com/resume/print/", self.home.links)
         self.assertIn("https://www.linkedin.com/in/benpaternostro", self.home.links)
+        self.assertIn("https://fishmore.app", self.home.links)
+        self.assertIn("Fishmore", self.home.text)
+        self.assertNotIn("angla.xyz", self.home_html)
 
     def test_homepage_lists_seven_companies_newest_first(self) -> None:
         self.assertEqual(["2026", "2025", "2024", "2023", "2020", "2019", "2016"], self.home.years)
