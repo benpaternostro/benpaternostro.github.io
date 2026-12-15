@@ -1,0 +1,11 @@
+<section class="home-writing{% if place == 'top' %} top{% elif place == 'career' %} in-career{% endif %}" id="writing" aria-labelledby="writing-h">
+  <h2 class="sec-h" id="writing-h"><a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a></h2>
+  <ol class="posts" aria-label="Latest writing">
+    {% for page in writing.pages | slice(end=3) %}
+    <li>
+      <a class="post-link" href="{{ page.permalink | safe }}">{{ page.title }}</a>
+      <time class="yr" datetime="{{ page.date }}">{{ page.date | date(format="%-d %b %Y") }}</time>
+    </li>
+    {% endfor %}
+  </ol>
+</section>

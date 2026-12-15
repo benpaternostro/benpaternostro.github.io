@@ -364,7 +364,7 @@ class WritingSectionContracts(unittest.TestCase):
     def test_home_writing_option_is_valid(self) -> None:
         with (ROOT / "config.toml").open("rb") as source:
             config = tomllib.load(source)
-        self.assertIn(config["extra"]["home_writing"], {"link", "list"})
+        self.assertIn(config["extra"]["home_writing"], {"link", "list", "top", "link+top", "link+career"})
 
 
 class ResumeDocxContracts(unittest.TestCase):

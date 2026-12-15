@@ -563,3 +563,23 @@ a:focus-visible {
   fill: #ffffff;
   opacity: 1;
 }
+
+.home-writing.top {
+  margin: 0 0 32px;
+}
+
+.home-writing.top .sec-h {
+  margin-bottom: 6px;
+}
+
+.home-writing.top .posts li,
+.home-writing.top .posts li:first-child {
+  border: 0;
+  padding: 0;
+}
+
+.home-writing.in-career {
+  margin-top: 40px;
+  padding-top: 0;
+  border-top: 0;
+}

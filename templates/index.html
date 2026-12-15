@@ -41,7 +41,7 @@
   <p>{{ resume.basics.short_bio | markdown(inline=true) | safe }}</p>
   <nav class="links" aria-label="Links">
     <a href="{{ get_url(path='@/resume-print.md') }}">Résumé</a>
-    {% if writing.pages and config.extra.home_writing == "link" %}<a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a>{% endif %}
+    {% if writing.pages and config.extra.home_writing in ["link", "link+top", "link+career"] %}<a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a>{% endif %}
     <a href="mailto:{{ resume.basics.email }}">Email</a>
     {% for link in resume.links %}
     <a href="{{ link.url | safe }}">{{ link.label }}</a>
@@ -49,7 +49,10 @@
   </nav>
 </section>
 
+{% if writing.pages and config.extra.home_writing in ["top", "link+top"] %}{% set place = "top" %}{% include "partials/home-writing.html" %}{% endif %}
+
 <div class="cols">
+  <div class="col-main">
   <section id="career" aria-labelledby="career-h">
     <h2 class="sec-h" id="career-h">Career</h2>
     <ol class="jobs" aria-label="Career, most recent first">
@@ -75,6 +78,8 @@
       {% endfor %}
     </ol>
   </section>
+  {% if writing.pages and config.extra.home_writing == "link+career" %}{% set place = "career" %}{% include "partials/home-writing.html" %}{% endif %}
+  </div>
 
   {% if resume.projects %}
   {% set project = resume.projects | first %}
@@ -101,17 +106,5 @@
   {% endif %}
 </div>
 
-{% if writing.pages and config.extra.home_writing == "list" %}
-<section class="home-writing" id="writing" aria-labelledby="writing-h">
-  <h2 class="sec-h" id="writing-h"><a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a></h2>
-  <ol class="posts" aria-label="Latest writing">
-    {% for page in writing.pages | slice(end=3) %}
-    <li>
-      <a class="post-link" href="{{ page.permalink | safe }}">{{ page.title }}</a>
-      <time class="yr" datetime="{{ page.date }}">{{ page.date | date(format="%-d %b %Y") }}</time>
-    </li>
-    {% endfor %}
-  </ol>
-</section>
-{% endif %}
+{% if writing.pages and config.extra.home_writing in ["list", "link"] %}{% set place = "bottom" %}{% include "partials/home-writing.html" %}{% endif %}
 {% endblock content %}
