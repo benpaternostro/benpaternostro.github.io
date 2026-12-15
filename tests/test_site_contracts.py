@@ -361,6 +361,46 @@ class WritingSectionContracts(unittest.TestCase):
             self.assertNotIn("&mdash;", html, page)
             self.assertNotIn("<script", html, page)
 
+    def test_writing_pages_publish_complete_link_preview_metadata(self) -> None:
+        site = built_site()
+        pages = [site / "writing/index.html"] + [
+            site / "writing" / (path.parent.name if path.name == "index.md" else path.stem) / "index.html"
+            for path in self.published
+        ]
+        for page in pages:
+            html = page.read_text()
+            match = re.search(r'property="og:image" content="(https://benpaternostro\.com/[^"]+)"', html)
+            self.assertIsNotNone(match, f"{page}: missing og:image")
+            image_url = match.group(1)
+            for needle in (
+                'property="og:title"',
+                'property="og:description"',
+                'property="og:url"',
+                f'property="og:image:secure_url" content="{image_url}"',
+                'property="og:image:type" content="image/png"',
+                'property="og:image:width" content="1200"',
+                'property="og:image:height" content="630"',
+                'property="og:image:alt"',
+                'name="twitter:card" content="summary_large_image"',
+                'name="twitter:title"',
+                'name="twitter:description"',
+                f'name="twitter:image" content="{image_url}"',
+                'name="twitter:image:alt"',
+            ):
+                self.assertIn(needle, html, f"{page}: missing {needle}")
+            asset = site / urlsplit(image_url).path.lstrip("/")
+            self.assertTrue(asset.is_file(), f"{page}: missing built asset {asset}")
+            image = asset.read_bytes()
+            self.assertEqual(b"\x89PNG\r\n\x1a\n", image[:8], asset)
+            self.assertEqual((1200, 630), struct.unpack_from(">II", image, 16), asset)
+            self.assertLess(len(image), 300_000, asset)
+
+        router_html = (site / "writing/hermes-complexity-routing/index.html").read_text()
+        self.assertIn(
+            'property="og:image" content="https://benpaternostro.com/writing/hermes-complexity-routing/og.png"',
+            router_html,
+        )
+
     def test_home_writing_option_is_valid(self) -> None:
         with (ROOT / "config.toml").open("rb") as source:
             config = tomllib.load(source)

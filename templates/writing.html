@@ -4,8 +4,26 @@
 {% block description %}{{ section.description }}{% endblock description %}
 
 {% block social %}
+    {% set og_image = get_url(path='og.png') %}
+    {% set og_title = section.title ~ " | " ~ config.title %}
     <link rel="canonical" href="{{ section.permalink | safe }}" />
     <link rel="alternate" type="application/atom+xml" title="{{ config.title }}: {{ section.title }}" href="{{ get_url(path='writing/atom.xml') | safe }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{ config.title }}" />
+    <meta property="og:title" content="{{ og_title }}" />
+    <meta property="og:description" content="{{ section.description }}" />
+    <meta property="og:url" content="{{ section.permalink | safe }}" />
+    <meta property="og:image" content="{{ og_image | safe }}" />
+    <meta property="og:image:secure_url" content="{{ og_image | safe }}" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{ og_title }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ og_title }}" />
+    <meta name="twitter:description" content="{{ section.description }}" />
+    <meta name="twitter:image" content="{{ og_image | safe }}" />
+    <meta name="twitter:image:alt" content="{{ og_title }}" />
 {% endblock social %}
 
 {% block wrap_class %} wrap-post{% endblock wrap_class %}

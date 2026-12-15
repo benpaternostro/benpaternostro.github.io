@@ -7,17 +7,25 @@
     {% set resume = load_data(path="data/resume.toml") %}
     {% set current = resume.experience | first %}
     {% set intro = resume.basics.short_bio | replace(from="**", to="") %}
+    {% set og_image = get_url(path='og.png') %}
+    {% set og_image_alt = resume.basics.name ~ ", " ~ resume.basics.headline ~ ", " ~ resume.basics.location %}
     <link rel="canonical" href="{{ get_url(path='@/_index.md') }}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="{{ resume.basics.name }}" />
     <meta property="og:title" content="{{ resume.basics.name }}" />
     <meta property="og:description" content="{{ intro }}" />
     <meta property="og:url" content="{{ get_url(path='@/_index.md') }}" />
-    <meta property="og:image" content="{{ get_url(path='og.png') }}" />
+    <meta property="og:image" content="{{ og_image | safe }}" />
+    <meta property="og:image:secure_url" content="{{ og_image | safe }}" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="{{ resume.basics.name }}, {{ resume.basics.headline }}, {{ resume.basics.location }}" />
+    <meta property="og:image:alt" content="{{ og_image_alt }}" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ resume.basics.name }}" />
+    <meta name="twitter:description" content="{{ intro }}" />
+    <meta name="twitter:image" content="{{ og_image | safe }}" />
+    <meta name="twitter:image:alt" content="{{ og_image_alt }}" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
