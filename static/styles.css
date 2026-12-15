@@ -579,7 +579,16 @@ a:focus-visible {
 }
 
 .home-writing.in-career {
-  margin-top: 40px;
+  margin-top: 36px;
   padding-top: 0;
   border-top: 0;
+}
+
+.home-writing.in-career .posts {
+  max-width: none;
+}
+
+.home-writing.in-career .post-link {
+  padding: 0;
+  text-wrap: pretty;
 }
