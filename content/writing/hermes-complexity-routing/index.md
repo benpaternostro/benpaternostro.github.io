@@ -1,5 +1,5 @@
 +++
-title = "Using Gemini's Decisions API as a model router"
+title = "Using Gemini's Decisions API as a model router for my Hermes agent"
 date = 2026-12-15
 description = "Gemini's Decisions API charges $0.10 per million input tokens and nothing for output. I used it to route my Hermes agent between models and replayed 98 real messages through it. It was fast and usually right, but it changed the model on only 17, and my own guardrails overruled it on 14 more."
 draft = false
@@ -7,7 +7,7 @@ draft = false
 
 {{ diagram(path="content/writing/hermes-complexity-routing/overview.svg", caption="Each routed chat message gets one cheap classifier call. The answer, plus my floors, picks the model and how hard it thinks.") }}
 
-Using one LLM to pick which LLM answers a message usually feels backwards: you add a network hop, pay for output tokens and have to parse the reply. Google's Gemini Decisions API changes the maths. It charges $0.10 per million input tokens and nothing for output, or $0.000062 per routing call for my [Hermes](https://hermes-agent.nousresearch.com/) agent.
+Using one LLM to pick which LLM answers a message usually feels backwards: you add a network hop, pay for output tokens and have to parse the reply. Google's Gemini Decisions API changes the maths. It charges $0.10 per million input tokens and nothing for output, or $0.000062 per routing call for my agent, which runs on [Hermes Agent](https://hermes-agent.nousresearch.com/), an open-source agent framework from Nous Research.
 
 It is built for classification alone: you send an input and a question with fixed choices, and it returns one choice plus a confidence score from 0 to 1. Hermes 1.0 can already point subagents and scheduled jobs at fixed models, but nothing looks at an incoming chat message and decides how hard it is. I wrote a small plugin to do that, sending easy turns to a lighter model or lower effort.
 
