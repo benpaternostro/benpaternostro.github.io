@@ -62,7 +62,7 @@ class Document(HTMLParser):
             self.ids.add(values["id"])
         if tag == "a" and values.get("href"):
             self.links.append(values["href"])
-        if tag == "time" and values.get("datetime"):
+        if tag == "time" and len(values.get("datetime") or "") == 4:
             self.years.append(values["datetime"])
         if tag == "img" and values.get("src"):
             self.images.append(values["src"])
@@ -310,8 +310,11 @@ class WritingSectionContracts(unittest.TestCase):
         cls.list_html = (site / "writing/index.html").read_text()
         cls.home_html = (site / "index.html").read_text()
         cls.feed = site / "writing/atom.xml"
+        posts = list((ROOT / "content/writing").glob("*.md")) + list(
+            (ROOT / "content/writing").glob("*/index.md")
+        )
         cls.published = [
-            path for path in (ROOT / "content/writing").glob("*.md")
+            path for path in posts
             if path.name != "_index.md" and "draft = true" not in path.read_text()
         ]
 
@@ -327,7 +330,8 @@ class WritingSectionContracts(unittest.TestCase):
 
     def test_writing_pages_ship_zero_javascript_and_no_em_dashes(self) -> None:
         pages = [built_site() / "writing/index.html"] + [
-            built_site() / "writing" / path.stem / "index.html" for path in self.published
+            built_site() / "writing" / (path.parent.name if path.name == "index.md" else path.stem) / "index.html"
+            for path in self.published
         ]
         for page in pages:
             html = page.read_text()

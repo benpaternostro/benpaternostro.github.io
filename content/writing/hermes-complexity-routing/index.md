@@ -2,7 +2,7 @@
 title = "Using Gemini's Decisions API as a model router"
 date = 2026-12-15
 description = "Gemini's Decisions API charges $0.10 per million input tokens and nothing for output. I used it to route my Hermes agent between models and replayed 98 real messages through it. It was fast and usually right, but it changed the model on only 17, and my own guardrails overruled it on 14 more."
-draft = true
+draft = false
 +++
 
 {{ diagram(path="content/writing/hermes-complexity-routing/overview.svg", caption="Each routed chat message gets one cheap classifier call. The answer, plus my floors, picks the model and how hard it thinks.") }}
