@@ -1,7 +1,7 @@
 +++
 title = "Using Gemini's Decisions API as a model router"
 date = 2026-12-15
-description = "Gemini's Decisions API charges $0.10 per million input tokens and nothing for output. I built a Hermes plugin to test it as a per-message model router: design, cost and trade-offs."
+description = "Gemini's Decisions API charges $0.10 per million input tokens and nothing for output. I used it as a per-message model router for my Hermes agent and replayed 91 messages through it: about half a second per call, and it saved less than I hoped."
 draft = true
 +++
 
@@ -11,7 +11,7 @@ Using one LLM to pick which LLM answers a message usually feels backwards: you a
 
 At that price, classifying every chat message is practically free. I wrote a small Hermes plugin to see whether a decisions API works as a per-message router, sending easy turns to a lighter model or lower thinking effort while keeping the strongest model for hard ones.
 
-So far it has saved little: over two days, 19 of 21 messages still ran on the strongest model, and I have not measured the added latency. The classifier cost is negligible. Whether routing pays off is still open.
+I replayed 91 of my recent messages through it. Each call took about half a second, and 83 of the 91 still ran on the strongest model. The classifier cost is negligible. Whether routing pays off depends on how many easy messages an agent gets.
 
 ## Why a decisions API
 
@@ -62,7 +62,7 @@ Four guardrails sit around the call:
 
 ## Cost
 
-Across my logged calls, each request averaged 620 input tokens, with the largest at 1,213. At $0.10 per million input tokens and no output charge, an average call costs $0.000062, or 62 cents per 10,000 messages. The largest call cost about $0.00012, and all 21 calls in my sample came to about a tenth of a cent.
+Across my logged calls, each request averaged 620 input tokens, with the largest at 1,213. At $0.10 per million input tokens and no output charge, an average call costs $0.000062, or 62 cents per 10,000 messages. The replay below sent longer inputs, averaging 1,034 tokens with the largest at 2,662, and all 91 calls together cost under a cent.
 
 For comparison, Gemini 3.5 Flash-Lite costs $0.30 per million input tokens and $2.50 per million output, three times the input rate, and you still pay for output tokens and have to set up a schema or parse the reply.
 
@@ -77,9 +77,18 @@ The Decisions API also has a free tier, but Google uses free tier data to improv
 
 ## Latency
 
-Latency is the piece I have not measured yet. My plugin does not record how long each classification call takes, only whether it finished inside the 2.5 second timeout. Google's [docs](https://aistudio.google.com/docs/decisions) describe it as low latency, but it is still an extra serial network call before the main model starts generating.
+My plugin does not log how long each call takes, so I measured it separately. I replayed 91 of my recent messages through the API from my home server in Sydney, each on a fresh HTTPS connection like the plugin uses.
 
-That creates an asymmetric trade-off. Easy turns only feel faster if the lighter model or lower effort wins back more time than the router adds. Hard turns pay the routing hop for no benefit at all, and a stalled request can add up to 2.5 seconds before the regex fallback kicks in. For a chat agent that is probably acceptable, though anything that needs to feel instant should measure this first.
+<figure class="glance">
+<h3>Decisions API response time, 91 calls</h3>
+<div class="bar-row"><span>Fastest</span><div class="bar soft" style="width:36%"></div><b>350 ms</b></div>
+<div class="bar-row"><span>Median</span><div class="bar" style="width:56.7%"></div><b>552 ms</b></div>
+<div class="bar-row"><span>95th percentile</span><div class="bar" style="width:64.9%"></div><b>631 ms</b></div>
+<div class="bar-row"><span>Slowest</span><div class="bar soft" style="width:100%"></div><b>973 ms</b></div>
+<figcaption>Measured from Sydney. None came close to the 2.5 second timeout.</figcaption>
+</figure>
+
+So the router adds about half a second before the main model starts. That creates an asymmetric trade-off. Easy turns only feel faster if the lighter model or lower effort wins back more than that half second. Hard turns pay it for no benefit at all. For a chat agent that is acceptable. For anything that needs to feel instant, it is a real cost.
 
 ## Pros
 
@@ -91,21 +100,21 @@ That creates an asymmetric trade-off. Easy turns only feel faster if the lighter
 ## Cons
 
 - **Another dependency.** Every routed turn relies on a second API being up, so fallback logic is mandatory.
-- **Serial latency.** Every routed message waits on an extra network call, including hard turns that end up on the strongest model anyway.
-- **Needs floors.** In this sample it called 6 messages simple that my key turn floor then raised to high effort.
+- **About half a second per turn.** Every routed message waits on the extra call, including hard turns that end up on the strongest model anyway.
+- **Needs floors.** In the replay it called 33 messages simple, and my key turn floor raised 25 of them to high effort.
 - **Extra data boundary.** Message text goes to another service. Stripping IDs, quotes and pastes helps, but it is still a privacy trade-off.
 - **Limited value on Claude.** Swapping Claude models breaks the prompt cache, so routing can only adjust thinking effort there.
 
-## The results so far
+## The results
 
-The early numbers are underwhelming, and the sample is tiny: 21 messages over two days.
+The live log only had 21 messages over two days, so I replayed 91 messages from the previous two and a half weeks through the same cleaning, criteria and floors.
 
 <figure class="glance">
-<h3>Where 21 messages ran</h3>
-<div class="stack" role="img" aria-label="13 called complex, 6 raised by the key turn floor, 1 raised by the confidence floor, 1 stayed simple"><span style="width:61.9%"></span><span style="width:28.6%"></span><span style="width:4.8%"></span><span style="width:4.8%"></span></div>
-<ul class="legend"><li>13 called complex: Neon, high effort</li><li>6 called simple, raised by the key turn floor: Neon, high effort</li><li>1 called simple, raised by the confidence floor: Hydrogen, medium effort</li><li>1 stayed simple: Hydrogen, low effort</li></ul>
+<h3>Where 91 messages would have run</h3>
+<div class="stack" role="img" aria-label="58 called complex, 25 raised by the key turn floor, 1 raised by the confidence floor, 7 stayed simple"><span style="width:63.7%"></span><span style="width:27.5%"></span><span style="width:1.1%"></span><span style="width:7.7%"></span></div>
+<ul class="legend"><li>58 called complex: Neon, high effort</li><li>25 called simple, raised by the key turn floor: Neon, high effort</li><li>1 called simple, raised by the confidence floor: Hydrogen, medium effort</li><li>7 stayed simple: Hydrogen, low effort</li></ul>
 </figure>
 
-The API called 13 messages complex, 8 simple and none moderate, and the key turn floor raised 6 of those 8. Average confidence was 0.79, the lowest was 0.46, and the log showed no fallbacks. All 21 ran on the Gemini mapping. That left 19 of 21 messages on Neon at high effort and only 2 stepped down, so the router had little to save.
+The API called 58 messages complex, 33 simple and none moderate. It has not picked moderate once in 112 calls, live or replayed. The key turn floor raised 25 of the 33 simple ones. Average confidence was 0.78 and the lowest was 0.43. All 91 calls succeeded, and all ran on the Gemini mapping. That leaves 83 of 91 messages on Neon at high effort and 8 stepped down, so the router had little to save.
 
-With 21 messages there is not enough data to judge the router properly. Most of what I sent in those two days was either called complex or raised by a floor, and a router cannot save much if easy turns are rare. An agent handling more quick lookups would get a bigger payoff. At $0.000062 a call, it is cheap enough to leave running and revisit once there is more data.
+The live log over two days showed the same pattern: 19 of 21 messages on Neon at high effort. Most of what I send this agent is either called complex or caught by a floor, and a router cannot save much if easy messages are rare. An agent that gets more quick lookups would save more, and the never-used moderate tier tells me my criteria need work. At about a hundredth of a cent a call, it is cheap enough to leave running while I tune them.
