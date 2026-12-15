@@ -303,5 +303,43 @@ class LookContracts(unittest.TestCase):
         self.assertNotIn("localStorage", self.home_html)
 
 
+class WritingSectionContracts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        site = built_site()
+        cls.list_html = (site / "writing/index.html").read_text()
+        cls.home_html = (site / "index.html").read_text()
+        cls.feed = site / "writing/atom.xml"
+        cls.published = [
+            path for path in (ROOT / "content/writing").glob("*.md")
+            if path.name != "_index.md" and "draft = true" not in path.read_text()
+        ]
+
+    def test_writing_list_and_feed_are_built(self) -> None:
+        self.assertIn('<h1 class="page-h">Writing</h1>', self.list_html)
+        ElementTree.parse(self.feed)
+        self.assertIn("/writing/atom.xml", self.list_html)
+
+    def test_homepage_mentions_writing_only_once_a_post_is_published(self) -> None:
+        links = Document(self.home_html).links
+        has_writing_link = any(urlsplit(link).path == "/writing/" for link in links)
+        self.assertEqual(bool(self.published), has_writing_link)
+
+    def test_writing_pages_ship_zero_javascript_and_no_em_dashes(self) -> None:
+        pages = [built_site() / "writing/index.html"] + [
+            built_site() / "writing" / path.stem / "index.html" for path in self.published
+        ]
+        for page in pages:
+            html = page.read_text()
+            self.assertNotIn("\u2014", html, page)
+            self.assertNotIn("&mdash;", html, page)
+            self.assertNotIn("<script", html, page)
+
+    def test_home_writing_option_is_valid(self) -> None:
+        with (ROOT / "config.toml").open("rb") as source:
+            config = tomllib.load(source)
+        self.assertIn(config["extra"]["home_writing"], {"link", "list"})
+
+
 if __name__ == "__main__":
     unittest.main()

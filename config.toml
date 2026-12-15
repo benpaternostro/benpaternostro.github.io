@@ -5,4 +5,6 @@ default_language = "en"
 build_search_index = false
 
 [extra]
+# Homepage writing entry: "link" (word in the links row) or "list" (latest 3 posts).
+home_writing = "list"
 site_name = "Ben Paternostro"

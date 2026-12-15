@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{{ section.description }}{% endblock description %}
+
+{% block social %}
+    <link rel="canonical" href="{{ section.permalink | safe }}" />
+    <link rel="alternate" type="application/atom+xml" title="{{ config.title }}: {{ section.title }}" href="{{ get_url(path='writing/atom.xml') | safe }}" />
+{% endblock social %}
+
+{% block content %}
+<nav class="crumbs" aria-label="Site">
+  <a href="{{ get_url(path='@/_index.md') }}">{{ config.title }}</a>
+</nav>
+<h1 class="page-h">{{ section.title }}</h1>
+{% if section.pages %}
+<ol class="posts" aria-label="Posts, newest first">
+  {% for page in section.pages %}
+  <li>
+    <a class="post-link" href="{{ page.permalink | safe }}">{{ page.title }}</a>
+    <time class="yr" datetime="{{ page.date }}">{{ page.date | date(format="%-d %b %Y") }}</time>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty">Nothing here yet.</p>
+{% endif %}
+<p class="feed"><a href="{{ get_url(path='writing/atom.xml') | safe }}">RSS feed</a></p>
+{% endblock content %}
