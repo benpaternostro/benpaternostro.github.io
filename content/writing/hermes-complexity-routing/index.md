@@ -1,7 +1,7 @@
 +++
 title = "Using Gemini's Decisions API as a model router"
 date = 2026-12-15
-description = "Gemini's Decisions API charges $0.10 per million input tokens and nothing for output. I used it as a per-message model router for my Hermes agent and replayed 91 messages through it: about half a second per call, and it saved less than I hoped."
+description = "Gemini's Decisions API charges $0.10 per million input tokens and nothing for output. I used it as a per-message model router for my Hermes agent and replayed 91 messages through it: about half a second per call, and 83 of the 91 would still have gone to the strongest model."
 draft = true
 +++
 
@@ -11,7 +11,7 @@ Using one LLM to pick which LLM answers a message usually feels backwards: you a
 
 At that price, classifying every chat message is practically free. I wrote a small Hermes plugin to see whether a decisions API works as a per-message router, sending easy turns to a lighter model or lower thinking effort while keeping the strongest model for hard ones.
 
-I replayed 91 of my recent messages through it. Each call took about half a second, and 83 of the 91 still ran on the strongest model. The classifier cost is negligible. Whether routing pays off depends on how many easy messages an agent gets.
+I replayed 91 of my recent messages through it. Each call took about half a second, and 83 of the 91 would still have gone to the strongest model. The classifier cost is negligible. Whether routing pays off depends on how many easy messages an agent gets.
 
 ## Why a decisions API
 
@@ -51,18 +51,18 @@ The criteria above are shortened. Hermes can run on either Gemini or Claude, so 
 | Moderate, or simple under 0.65 | Gemini 4 Hydrogen, medium effort | Sonnet 5.5, medium effort |
 | Complex | Gemini 4 Neon, high effort | Sonnet 5.5, high effort |
 
-On Claude it only changes the effort. Switching Claude models mid-conversation throws away the prompt cache, so it stays on Sonnet. I have not checked what a model swap costs in cache on Gemini.
+On Claude it only changes the effort. Switching Claude models mid-conversation throws away the prompt cache, so it stays on Sonnet. I have not measured what a model swap costs in cache on Gemini, so any saving there is before that cost.
 
 Four guardrails sit around the call:
 
 - **Cleaned input.** Only my own words are sent. IDs, quoted text, code blocks and pasted articles are stripped so pasted content is less able to steer the classifier. Images are never sent, only a tag saying one is attached.
-- **Floors.** The API picks the tier; my floors can only raise it. A regex catches key turns (a short list of request types where I always want full reasoning) even if the API says simple. Attached images and setting up a scheduled job also raise the tier, and a "simple" answer below 0.65 confidence becomes moderate.
+- **Floors.** The API picks the tier; my floors can only raise it. A regex catches key turns (request types where I always want full reasoning, which turned out to be most of what I send) even if the API says simple. Attached images and setting up a scheduled job also raise the tier, and a "simple" answer below 0.65 confidence becomes moderate.
 - **Allowlist.** Before running a routed reply, the plugin checks that the chosen model and effort are on its allowlist.
 - **Fallbacks.** A 2.5 second timeout, an HTTP error, a bad reply or a missing key all fall back to the regex classifier I used before, with no model swap. If the account runs out of credit, the plugin backs off for five minutes before trying again.
 
 ## Cost
 
-Across my logged calls, each request averaged 620 input tokens, with the largest at 1,213. At $0.10 per million input tokens and no output charge, an average call costs $0.000062, or 62 cents per 10,000 messages. The replay below sent longer inputs, averaging 1,034 tokens with the largest at 2,662, and all 91 calls together cost under a cent.
+Across the 21 calls in my live log, each request averaged 620 input tokens, with the largest at 1,213. At $0.10 per million input tokens and no output charge, an average call costs $0.000062, or 62 cents per 10,000 messages. The replay below sent longer inputs, averaging 1,034 tokens with the largest at 2,662, and all 91 calls together cost under a cent.
 
 For comparison, Gemini 3.5 Flash-Lite costs $0.30 per million input tokens and $2.50 per million output, three times the input rate, and you still pay for output tokens and have to set up a schema or parse the reply.
 
@@ -77,7 +77,7 @@ The Decisions API also has a free tier, but Google uses free tier data to improv
 
 ## Latency
 
-My plugin does not log how long each call takes, so I measured it separately. I replayed 91 of my recent messages through the API from my home server in Sydney, each on a fresh HTTPS connection like the plugin uses.
+My plugin does not log how long each call takes, so I measured it separately. I replayed 91 of my recent messages through the API from Sydney, each on a fresh HTTPS connection like the plugin uses.
 
 <figure class="glance">
 <h3>Decisions API response time, 91 calls</h3>
@@ -88,7 +88,7 @@ My plugin does not log how long each call takes, so I measured it separately. I 
 <figcaption>Measured from Sydney. None came close to the 2.5 second timeout.</figcaption>
 </figure>
 
-So the router adds about half a second before the main model starts. That creates an asymmetric trade-off. Easy turns only feel faster if the lighter model or lower effort wins back more than that half second. Hard turns pay it for no benefit at all. For a chat agent that is acceptable. For anything that needs to feel instant, it is a real cost.
+So the router adds about half a second before the main model starts. Easy turns only feel faster if the lighter model or lower effort wins back more than that half second. Hard turns pay it for no benefit at all. For a chat agent that is acceptable. For anything that needs to feel instant, it is a real cost.
 
 ## Pros
 
@@ -101,7 +101,7 @@ So the router adds about half a second before the main model starts. That create
 
 - **Another dependency.** Every routed turn relies on a second API being up, so fallback logic is mandatory.
 - **About half a second per turn.** Every routed message waits on the extra call, including hard turns that end up on the strongest model anyway.
-- **Needs floors.** In the replay it called 33 messages simple, and my key turn floor raised 25 of them to high effort.
+- **Floors decide most turns.** My key turn regex matched 62 of the 91 replayed messages, so on about two thirds of them the API's answer could not change the model. Checking for key turns before the call would skip it on those and save the half second.
 - **Extra data boundary.** Message text goes to another service. Stripping IDs, quotes and pastes helps, but it is still a privacy trade-off.
 - **Limited value on Claude.** Swapping Claude models breaks the prompt cache, so routing can only adjust thinking effort there.
 
@@ -115,6 +115,6 @@ The live log only had 21 messages over two days, so I replayed 91 messages from 
 <ul class="legend"><li>58 called complex: Neon, high effort</li><li>25 called simple, raised by the key turn floor: Neon, high effort</li><li>1 called simple, raised by the confidence floor: Hydrogen, medium effort</li><li>7 stayed simple: Hydrogen, low effort</li></ul>
 </figure>
 
-The API called 58 messages complex, 33 simple and none moderate. It has not picked moderate once in 112 calls, live or replayed. The key turn floor raised 25 of the 33 simple ones. Average confidence was 0.78 and the lowest was 0.43. All 91 calls succeeded, and all ran on the Gemini mapping. That leaves 83 of 91 messages on Neon at high effort and 8 stepped down, so the router had little to save.
+The API called 58 messages complex, 33 simple and none moderate. It has not picked moderate once in 112 calls, live or replayed. The key turn floor raised 25 of the 33 simple ones. In total the regex tagged 62 of the 91 messages as key turns, and the API called 25 of those simple, with confidence from 0.45 to 0.99. I have not checked those 25 by hand, so I cannot say which side was right. Of the 29 messages the regex did not tag, the API stepped 8 down to Hydrogen. Average confidence was 0.78 and the lowest was 0.43. All 91 calls succeeded, and all used the Gemini mapping. That leaves 83 of 91 messages on Neon at high effort and 8 stepped down, so the router had little to save.
 
-The live log over two days showed the same pattern: 19 of 21 messages on Neon at high effort. Most of what I send this agent is either called complex or caught by a floor, and a router cannot save much if easy messages are rare. An agent that gets more quick lookups would save more, and the never-used moderate tier tells me my criteria need work. At about a hundredth of a cent a call, it is cheap enough to leave running while I tune them.
+The live log over two days showed the same pattern: 19 of 21 messages on Neon at high effort. Most of what I send this agent is either called complex or matched by my key turn regex, so the router had a say on only 29 of 91 messages. An agent with fewer fixed rules or more quick lookups would save more, and the never-used moderate tier tells me my criteria need work. At about a hundredth of a cent a call, it is cheap enough to leave running while I tune them.

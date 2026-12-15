@@ -558,3 +558,8 @@ a:focus-visible {
   stroke-width: 6px;
   stroke-linejoin: round;
 }
+
+.diagram .edgeLabel rect.background {
+  fill: #ffffff;
+  opacity: 1;
+}
