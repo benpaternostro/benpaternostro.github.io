@@ -445,3 +445,116 @@ a:focus-visible {
 .prose th {
   font-weight: 600;
 }
+
+.diagram,
+.glance {
+  margin: 0 0 1.6em;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100% !important;
+}
+
+.diagram figcaption,
+.glance figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.glance h3 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 14.5px;
+}
+
+.bar {
+  height: 14px;
+  background: var(--ink);
+}
+
+.bar.soft {
+  background: #b5b5b0;
+}
+
+.bar-row b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stack {
+  display: flex;
+  height: 22px;
+  margin: 6px 0 8px;
+}
+
+.stack span:nth-child(1) { background: var(--ink); }
+.stack span:nth-child(2) { background: #595956; }
+.stack span:nth-child(3) { background: #b5b5b0; }
+.stack span:nth-child(4) { background: var(--rule); }
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14.5px;
+}
+
+.legend li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+}
+
+.legend li:nth-child(1)::before { background: var(--ink); }
+.legend li:nth-child(2)::before { background: #595956; }
+.legend li:nth-child(3)::before { background: #b5b5b0; }
+.legend li:nth-child(4)::before { background: var(--rule); outline: 1px solid #b5b5b0; }
+
+.bar-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 6px 0;
+}
+
+.bar-row .bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.glance h3 {
+  color: var(--ink);
+}
+
+.stack {
+  outline: 1px solid var(--ink);
+}
+
+.prose pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diagram .edgeLabel text,
+.diagram .edgeLabel tspan {
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
