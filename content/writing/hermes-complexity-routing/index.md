@@ -26,18 +26,18 @@ Scheduled jobs, subagents and messages where I ask for a specific effort level s
   "questions": {
     "tier": {
       "type": "choice",
-      "instructions": "Classify the complexity of answering this chat message sent to an assistant.",
+      "instructions": "How complex is this chat message to answer?",
       "criteria": {
-        "simple": "Quick factual lookups or casual chat: dates, schedules, status checks, greetings or short acknowledgements.",
-        "moderate": "Summaries, general discussion, explaining how something works or routine follow-up questions.",
-        "complex": "Decisions, analysis, reviewing screenshots or multi-step reasoning and troubleshooting."
+        "simple": "Quick lookups, status checks, greetings.",
+        "moderate": "Summaries, explanations, routine follow-ups.",
+        "complex": "Decisions, analysis, screenshots, multi-step work."
       }
     }
   }
 }
 ```
 
-The criteria above are shortened. The tier and confidence pick the model and effort shown in the first diagram. A "simple" answer below 0.65 confidence is treated as moderate.
+The instructions and criteria above are shortened. The tier and confidence pick the model and effort shown in the first diagram. A "simple" answer below 0.65 confidence is treated as moderate.
 
 The plugin also has a Claude mapping, but there it only changes effort. Switching Claude models mid-conversation throws away the prompt cache, so it stays on Sonnet 5.5. I have not measured what a model swap costs in cache on Gemini, so any saving there is before that cost.
 

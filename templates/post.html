@@ -17,6 +17,7 @@
     <meta name="twitter:card" content="summary_large_image" />
 {% endblock social %}
 
+{% block wrap_class %} wrap-post{% endblock wrap_class %}
 {% block content %}
 <nav class="crumbs" aria-label="Site">
   <a href="{{ get_url(path='@/_index.md') }}">{{ config.title }}</a>

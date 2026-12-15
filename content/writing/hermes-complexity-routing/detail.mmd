@@ -1,12 +1,12 @@
 flowchart TD
-  A["Incoming turn"] -->|scheduled job, subagent<br/>or effort I asked for| N["Not routed"]
+  A["Incoming turn"] --> N["Not routed<br/>scheduled job,<br/>subagent or<br/>effort I set"]
   A --> C["Clean input<br/>own words only"]
   C --> D["Decisions API<br/>tier + confidence"]
-  D -->|error, timeout,<br/>bad reply or no key| R["Regex fallback<br/>no model swap"]
-  D --> F["Floors<br/>key turns, image,<br/>job setup, low confidence"]
+  D --> R["Regex fallback<br/>on error,<br/>timeout, bad<br/>reply or no key"]
+  D --> F["Floors<br/>key turns,<br/>image, job setup,<br/>low confidence"]
   F --> L["Allowlist check"]
   L --> Run["Run the reply"]
-  N -->|runs as set up| Run
+  N --> Run
   R --> Run
   class D focus
   classDef focus fill:#111111,stroke:#111111,color:#ffffff

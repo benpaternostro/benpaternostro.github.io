@@ -546,10 +546,6 @@ a:focus-visible {
   outline: 1px solid var(--ink);
 }
 
-.prose pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 
 .diagram .edgeLabel text,
 .diagram .edgeLabel tspan {
@@ -591,4 +587,12 @@ a:focus-visible {
 .home-writing.in-career .post-link {
   padding: 0;
   text-wrap: pretty;
+}
+
+.wrap-post {
+  max-width: 700px;
+}
+
+.wrap-post .prose {
+  max-width: none;
 }
