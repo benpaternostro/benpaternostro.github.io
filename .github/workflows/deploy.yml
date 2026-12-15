@@ -23,6 +23,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Build resume .docx
+        run: python3 scripts/build_resume_docx.py
+
       - name: Build and deploy
         uses: shalzz/zola-deploy-action@v0.22.1
         env:

@@ -4,8 +4,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ resume.basics.name }} — Resume</title>
-    <meta name="description" content="Printable resume for {{ resume.basics.name }}" />
+    <title>{{ resume.basics.name }} | Resume</title>
+    <meta name="description" content="Resume for {{ resume.basics.name }}" />
+    <meta name="theme-color" content="#ffffff" />
     <style>
       @font-face {
         font-family: "Inter";
@@ -15,106 +16,287 @@
         src: url("{{ get_url(path='fonts/inter-latin-wght-normal.woff2') }}") format("woff2");
       }
       :root {
-        --ink: #111;
-        --muted: #555;
-        --rule: #bbb;
+        color-scheme: only light;
+        --bg: #ffffff;
+        --sheet-bg: #f6f6f4;
+        --ink: #111111;
+        --muted: #595956;
+        --rule: #d8d8d2;
       }
-      * { box-sizing: border-box; }
+      *, *::before, *::after { box-sizing: border-box; }
       html, body {
         margin: 0;
         padding: 0;
-        background: #f4f4f5;
+        background: var(--sheet-bg);
         color: var(--ink);
         font-family: "Inter", Arial, Helvetica, "Segoe UI", system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.55;
         -webkit-font-smoothing: antialiased;
+        -webkit-text-size-adjust: 100%;
+      }
+      .toolbar {
+        max-width: 820px;
+        margin: 18px auto 0;
+        padding: 0 4px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+      }
+      .back-link,
+      .btn-text {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 2px;
+        background: transparent;
+        border: 0;
+        color: var(--ink);
+        font: inherit;
+        font-size: 14px;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      .back-link:hover,
+      .btn-text:hover {
+        text-decoration-thickness: 2px;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 16px;
+        background: var(--ink);
+        color: var(--bg);
+        border: 1px solid var(--ink);
+        border-radius: 8px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .btn-primary:hover {
+        opacity: 0.86;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
       }
       .page {
         max-width: 820px;
         margin: 12px auto 24px;
-        background: #fff;
-        padding: 40px 48px 48px;
-        box-shadow: 0 1px 8px rgba(0, 0, 0, 0.12);
+        background: var(--bg);
+        padding: 44px 48px 52px;
+        border: 1px solid var(--rule);
       }
-      h1 { font-size: 26px; margin: 0 0 2px; }
-      .headline { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
-      .contact { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
-      .contact a { color: var(--muted); text-decoration: none; }
-      .summary { font-size: 13.5px; line-height: 1.5; margin: 0; }
-      hr.top { border: 0; border-top: 1px solid var(--rule); margin: 12px 0 4px; }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 0 0 4px;
+      }
+      .headline {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+      .contact {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 14px;
+        line-height: 1.55;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 16px;
+      }
+      .contact-item {
+        white-space: nowrap;
+      }
+      .contact a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+      }
+      .summary {
+        font-size: 14px;
+        line-height: 1.55;
+        margin: 0;
+      }
+      hr.top {
+        border: 0;
+        border-top: 1px solid var(--rule);
+        margin: 16px 0 4px;
+      }
       h2 {
-        font-size: 12.5px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
         border-bottom: 1px solid var(--rule);
-        padding-bottom: 4px;
-        margin: 20px 0 10px;
+        padding-bottom: 6px;
+        margin: 24px 0 12px;
         break-after: avoid;
         page-break-after: avoid;
       }
-      .role { margin: 0 0 13px; break-inside: avoid; page-break-inside: avoid; }
+      .role {
+        margin: 0 0 16px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
       .role-head {
         display: flex;
         justify-content: space-between;
-        gap: 16px;
+        gap: 6px 16px;
         align-items: baseline;
       }
-      .role-title { font-weight: 700; font-size: 13.5px; }
-      .role-company { color: var(--muted); }
-      .role-dates { color: var(--muted); font-size: 12px; white-space: nowrap; }
-      .role-summary { font-size: 12.5px; color: #333; margin: 3px 0 4px; }
-      ul { margin: 5px 0 0; padding-left: 18px; }
-      li { font-size: 12.5px; line-height: 1.45; margin-bottom: 3px; }
-      .skill-row { font-size: 12.5px; line-height: 1.5; margin-bottom: 4px; }
-      .skill-label { font-weight: 700; }
-      .toolbar {
-        max-width: 820px;
-        margin: 20px auto 0;
-        padding: 0 12px;
-        display: flex;
-        gap: 8px;
-        justify-content: flex-end;
+      .role-title {
+        font-weight: 700;
+        font-size: 14px;
       }
-      .toolbar button,
-      .toolbar a {
-        font: inherit;
+      .role-company {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .role-dates {
+        color: var(--muted);
         font-size: 13px;
-        padding: 8px 14px;
-        border: 1px solid var(--ink);
-        border-radius: 6px;
-        cursor: pointer;
-        text-decoration: none;
-        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
-      .toolbar button { background: var(--ink); color: #fff; }
-      .toolbar a { background: #fff; color: var(--ink); }
-      .hint { font-size: 11px; color: var(--muted); text-align: center; padding: 14px 0 28px; }
+      .role-summary {
+        font-size: 14px;
+        color: #2b2b29;
+        margin: 4px 0 5px;
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+      li {
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 4px;
+      }
+      li a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+      }
+      .skill-row {
+        font-size: 14px;
+        line-height: 1.55;
+        margin-bottom: 5px;
+      }
+      .skill-label {
+        font-weight: 700;
+      }
+      .hint {
+        max-width: 820px;
+        margin: 0 auto;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+        padding: 4px 18px 28px;
+      }
+      @media (max-width: 640px) {
+        html, body {
+          background: var(--bg);
+        }
+        .toolbar {
+          margin: 0;
+          padding: 10px 18px;
+          border-bottom: 1px solid var(--rule);
+        }
+        .page {
+          margin: 0;
+          padding: 24px 18px 32px;
+          border: 0;
+        }
+        .role-head {
+          flex-direction: column;
+          gap: 2px;
+        }
+        .role-dates {
+          white-space: normal;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn-primary {
+          transition: none;
+        }
+      }
       @media print {
-        html, body { background: #fff; }
-        .page { box-shadow: none; margin: 0; max-width: none; padding: 0; }
-        .toolbar, .hint { display: none !important; }
-        a { color: var(--ink); }
+        html, body {
+          background: #ffffff;
+          font-size: 10pt;
+          line-height: 1.4;
+        }
+        .page {
+          border: 0;
+          margin: 0;
+          max-width: none;
+          padding: 0;
+        }
+        .toolbar, .hint {
+          display: none !important;
+        }
+        h1 { font-size: 19pt; margin-bottom: 2pt; }
+        .headline { font-size: 10.5pt; margin-bottom: 5pt; }
+        .contact { font-size: 9pt; margin-bottom: 8pt; }
+        .contact a, li a { color: var(--ink); text-decoration: none; }
+        .summary, .role-title, .role-company, .role-summary, li, .skill-row {
+          font-size: 9.5pt;
+          line-height: 1.4;
+        }
+        .role-dates { font-size: 9pt; }
+        h2 {
+          font-size: 11pt;
+          margin: 14pt 0 7pt;
+          padding-bottom: 3pt;
+        }
+        .role { margin-bottom: 10pt; }
+        li { margin-bottom: 2pt; }
+        .skill-row { margin-bottom: 3pt; }
         @page { size: A4; margin: 14mm; }
       }
     </style>
   </head>
   <body>
-    <div class="toolbar">
-      <a
-        href="{{ get_url(path='@/_index.md') }}"
-        onclick="if (history.length > 1 && document.referrer.startsWith(location.origin)) { history.back(); return false; }"
-        >← Back</a
-      >
-      <button onclick="window.print()">Print / Save as PDF</button>
-    </div>
+    <nav class="toolbar" aria-label="Resume actions">
+      <a class="back-link" href="{{ get_url(path='@/_index.md') }}">Back</a>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-text" onclick="window.print()">Print / PDF</button>
+        <a class="btn-primary" href="{{ get_url(path='resume/Ben-Paternostro-Resume.docx') }}" download>Download .docx</a>
+      </div>
+    </nav>
 
     <main class="page">
       <h1>{{ resume.basics.name }}</h1>
       <p class="headline">{{ resume.basics.headline }}</p>
       <p class="contact">
-        {{ resume.basics.location }}{% if resume.basics.email %} &middot;
-        <a href="mailto:{{ resume.basics.email }}">{{ resume.basics.email }}</a>{% endif %}{% if resume.basics.website %} &middot;
-        <a href="{{ resume.basics.website }}">{{ resume.basics.website | replace(from="https://", to="") }}</a>{% endif %}{% for link in resume.links %} &middot;
-        <a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+        <span class="contact-item">{{ resume.basics.location }}</span>
+        {% if resume.basics.email %}<span class="contact-item"><a href="mailto:{{ resume.basics.email }}">{{ resume.basics.email }}</a></span>{% endif %}
+        {% if resume.basics.website %}<span class="contact-item"><a href="{{ resume.basics.website }}">{{ resume.basics.website | replace(from="https://", to="") }}</a></span>{% endif %}
+        {% for link in resume.links %}<span class="contact-item"><a href="{{ link.url }}">{{ link.url | replace(from="https://www.", to="") | replace(from="https://", to="") }}</a></span>{% endfor %}
       </p>
       {% if resume.basics.summary %}<p class="summary">{{ resume.basics.summary }}</p>{% endif %}
       <hr class="top" />
@@ -129,14 +311,14 @@
       </section>
 
       <section>
-        <h2>Experience</h2>
+        <h2>Work Experience</h2>
         {% for item in resume.experience %}
         <div class="role">
           <div class="role-head">
             <div>
-              <span class="role-title">{{ item.role }}</span><span class="role-company"> &mdash; {{ item.company }}</span>
+              <span class="role-title">{{ item.role }}</span><span class="role-company">, {{ item.company }}</span>
             </div>
-            <div class="role-dates">{{ item.start_date }} &ndash; {{ item.end_date }}</div>
+            <div class="role-dates">{{ item.start_date }} - {{ item.end_date }}</div>
           </div>
           {% if item.summary %}<div class="role-summary">{{ item.summary }}</div>{% endif %}
           {% if item.highlights %}
@@ -152,14 +334,14 @@
         <h2>Education</h2>
         <ul>
           {% for e in resume.education %}
-          <li><strong>{{ e.institution }}</strong> &mdash; {{ e.study_type }}, {{ e.area }} ({{ e.start_date }}&ndash;{{ e.end_date }})</li>
+          <li><strong>{{ e.institution }}</strong>, {{ e.study_type }}, {{ e.area }} ({% if e.start_date == e.end_date %}{{ e.start_date }}{% else %}{{ e.start_date }} - {{ e.end_date }}{% endif %})</li>
           {% endfor %}
         </ul>
       </section>
 
       {% if resume.awards %}
       <section>
-        <h2>Honors &amp; Awards</h2>
+        <h2>Honours &amp; Awards</h2>
         <ul>
           {% for a in resume.awards %}<li>{{ a.title }}</li>{% endfor %}
         </ul>
@@ -168,14 +350,14 @@
 
       {% if resume.projects %}
       <section>
-        <h2>Selected Projects</h2>
+        <h2>Projects</h2>
         <ul>
-          {% for p in resume.projects %}<li><strong>{{ p.name }}</strong> &mdash; {{ p.summary }}{% if p.url %} (<a href="{{ p.url }}">{{ p.url | replace(from="https://", to="") }}</a>){% endif %}</li>{% endfor %}
+          {% for p in resume.projects %}<li><strong>{{ p.name }}:</strong> {{ p.summary }}{% if p.url %} (<a href="{{ p.url }}">{{ p.url | replace(from="https://", to="") }}</a>){% endif %}</li>{% endfor %}
         </ul>
       </section>
       {% endif %}
     </main>
 
-    <p class="hint">Tip: in the print dialog, choose “Save as PDF” as the destination.</p>
+    <p class="hint">For job application portals, Download .docx gives the cleanest ATS parsing. Use Print / PDF for a formatted copy.</p>
   </body>
 </html>

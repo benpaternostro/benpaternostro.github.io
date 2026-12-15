@@ -10,6 +10,7 @@ import tomllib
 import unittest
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -208,6 +209,27 @@ class BuiltSiteContracts(unittest.TestCase):
             self.assertIn(item["role"], self.print_document.text)
             self.assertIn(item["company"], self.print_document.text)
 
+    def test_print_resume_is_ats_friendly_and_links_docx(self) -> None:
+        self.assertNotIn("\u2014", self.print_html)
+        self.assertNotIn("&mdash;", self.print_html)
+        self.assertNotIn("<table", self.print_html)
+        self.assertNotIn("<img", self.print_html)
+        for heading in ("Skills", "Work Experience", "Education", "Honours & Awards", "Projects"):
+            self.assertIn(heading, self.print_document.text)
+        self.assertNotIn("Selected Projects", self.print_document.text)
+        self.assertNotIn("Honors & Awards", self.print_document.text)
+        self.assertIn("linkedin.com/in/benpaternostro", self.print_document.text)
+        self.assertIn("(2015)", self.print_document.text)
+        self.assertNotIn("2015 - 2015", self.print_document.text)
+        self.assertNotIn("2015\u20132015", self.print_document.text)
+        self.assertIn(
+            "https://benpaternostro.com/resume/Ben-Paternostro-Resume.docx",
+            self.print_document.links,
+        )
+        for keyword in ("CI/CD", "GitHub", "REST APIs", "OpenAPI", "LaunchDarkly", "Storybook", "Pact", "k6"):
+            self.assertIn(keyword, self.print_document.text)
+        self.assertNotIn("Spanish", self.print_document.text)
+
     def test_custom_404_page_is_built(self) -> None:
         self.assertIn("Page not found", self.not_found_html)
         self.assertIn("https://benpaternostro.com/", self.not_found_html)
@@ -343,6 +365,106 @@ class WritingSectionContracts(unittest.TestCase):
         with (ROOT / "config.toml").open("rb") as source:
             config = tomllib.load(source)
         self.assertIn(config["extra"]["home_writing"], {"link", "list"})
+
+
+class ResumeDocxContracts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        with (ROOT / "data/resume.toml").open("rb") as source:
+            cls.resume = tomllib.load(source)
+        cls.docx_path = built_site() / "resume/Ben-Paternostro-Resume.docx"
+        cls.static_docx = ROOT / "static/resume/Ben-Paternostro-Resume.docx"
+
+    def test_docx_is_built_fresh_and_published(self) -> None:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_resume_docx
+
+        expected = build_resume_docx.build_docx_bytes(self.resume)
+        self.assertTrue(self.static_docx.is_file())
+        self.assertTrue(self.docx_path.is_file())
+        self.assertEqual(expected, self.static_docx.read_bytes())
+        self.assertEqual(expected, self.docx_path.read_bytes())
+
+    def test_docx_ooxml_is_valid_single_column_and_complete(self) -> None:
+        w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        r = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+        with zipfile.ZipFile(self.docx_path) as archive:
+            names = set(archive.namelist())
+            for required in (
+                "[Content_Types].xml",
+                "_rels/.rels",
+                "word/document.xml",
+                "word/styles.xml",
+                "word/numbering.xml",
+                "word/_rels/document.xml.rels",
+            ):
+                self.assertIn(required, names)
+            for name in names:
+                self.assertFalse(name.startswith("word/header"), name)
+                self.assertFalse(name.startswith("word/footer"), name)
+                if name.endswith(".xml") or name.endswith(".rels"):
+                    ElementTree.fromstring(archive.read(name))
+
+            doc = ElementTree.fromstring(archive.read("word/document.xml"))
+            rels = ElementTree.fromstring(archive.read("word/_rels/document.xml.rels"))
+
+        # Single-column, no tables or drawings
+        self.assertEqual([], doc.findall(f".//{w}tbl"))
+        self.assertEqual([], doc.findall(f".//{w}drawing"))
+        self.assertEqual([], doc.findall(f".//{w}pict"))
+        cols = doc.find(f".//{w}cols")
+        self.assertIsNotNone(cols)
+        self.assertEqual("1", cols.attrib.get(f"{w}num"))
+
+        # Every hyperlink relationship id resolves to an external link
+        rel_ids = {
+            rel.attrib["Id"]: rel.attrib
+            for rel in rels
+            if rel.attrib.get("TargetMode") == "External"
+        }
+        hyperlinks = doc.findall(f".//{w}hyperlink")
+        self.assertGreaterEqual(len(hyperlinks), 4)
+        for link in hyperlinks:
+            rid = link.attrib.get(f"{r}id")
+            self.assertIn(rid, rel_ids)
+
+        # Plain-text extraction matches every key field with zero em dashes
+        paragraphs = []
+        for p in doc.findall(f".//{w}p"):
+            parts = []
+            for run in p.findall(f".//{w}r"):
+                for node in run:
+                    if node.tag == f"{w}t" and node.text:
+                        parts.append(node.text)
+                    elif node.tag == f"{w}tab":
+                        parts.append("\t")
+            paragraphs.append("".join(parts))
+        full_text = "\n".join(paragraphs)
+        self.assertNotIn("\u2014", full_text)
+        for expected in (
+            self.resume["basics"]["name"],
+            self.resume["basics"]["headline"],
+            self.resume["basics"]["email"],
+            "benpaternostro.com",
+            "linkedin.com/in/benpaternostro",
+            "Skills",
+            "Work Experience",
+            "Education",
+            "Honours & Awards",
+            "Projects",
+            "(2015)",
+        ):
+            self.assertIn(expected, full_text)
+        for skill in self.resume["skills"]:
+            self.assertIn(skill["name"], full_text)
+            for kw in skill["keywords"]:
+                self.assertIn(kw, full_text)
+        for item in self.resume["experience"]:
+            self.assertIn(item["role"], full_text)
+            self.assertIn(item["company"], full_text)
+            self.assertIn(f"{item['start_date']} - {item['end_date']}", full_text)
+            for highlight in item.get("highlights", []):
+                self.assertIn(highlight, full_text)
 
 
 if __name__ == "__main__":

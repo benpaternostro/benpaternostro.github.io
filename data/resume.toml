@@ -242,20 +242,15 @@ keywords = ["TypeScript", "JavaScript", "C#", "Python", "Go", "SQL", "PowerShell
 
 [[skills]]
 name = "Frameworks & Data"
-keywords = [".NET Core", "Vue.js", "Blazor", "SQL Server"]
+keywords = [".NET Core", "Vue.js", "Blazor", "SQL Server", "REST APIs", "OpenAPI", "Storybook", "LaunchDarkly"]
 
 [[skills]]
 name = "Cloud & DevOps"
-keywords = ["AWS", "Azure", "Kubernetes", "Terraform", "Docker", "Azure DevOps", "Buildkite", "Octopus Deploy"]
+keywords = ["AWS", "Azure", "Kubernetes", "Terraform", "Docker", "CI/CD", "GitHub", "Azure DevOps", "Buildkite", "Octopus Deploy"]
 
 [[skills]]
 name = "Quality & Observability"
-keywords = ["Playwright", "Test-Driven Development", "Visual Regression", "Contract Testing", "Datadog", "OpenTelemetry", "RUM"]
-
-[[skills]]
-name = "Spoken Languages"
-print_only = true
-keywords = ["Spanish (Elementary)"]
+keywords = ["Playwright", "Test-Driven Development", "Visual Regression", "Contract Testing", "Pact", "k6", "Datadog", "OpenTelemetry", "RUM", "SLOs"]
 
 [[awards]]
 title = "Australian Computer Society Foundation Scholarship"
