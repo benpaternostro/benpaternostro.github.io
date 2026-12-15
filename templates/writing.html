@@ -8,6 +8,7 @@
     <link rel="alternate" type="application/atom+xml" title="{{ config.title }}: {{ section.title }}" href="{{ get_url(path='writing/atom.xml') | safe }}" />
 {% endblock social %}
 
+{% block wrap_class %} wrap-post{% endblock wrap_class %}
 {% block content %}
 <nav class="crumbs" aria-label="Site">
   <a href="{{ get_url(path='@/_index.md') }}">{{ config.title }}</a>

@@ -596,3 +596,7 @@ a:focus-visible {
 .wrap-post .prose {
   max-width: none;
 }
+
+.wrap-post .posts {
+  max-width: none;
+}
