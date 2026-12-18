@@ -1,0 +1,12 @@
+flowchart TD
+  A["Incoming turn"] --> N["Not routed<br/>scheduled job,<br/>subagent or<br/>effort I set"]
+  A --> C["Clean input<br/>own words only"]
+  C --> D["Decisions API<br/>tier + confidence"]
+  D --> R["Regex fallback<br/>on error,<br/>timeout, bad<br/>reply or no key"]
+  D --> F["Floors<br/>key turns,<br/>image, job setup,<br/>low confidence"]
+  F --> L["Allowlist check"]
+  L --> Run["Run the reply"]
+  N --> Run
+  R --> Run
+  class D focus
+  classDef focus fill:#111111,stroke:#111111,color:#ffffff
