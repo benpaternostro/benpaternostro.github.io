@@ -1,5 +1,5 @@
-<section class="home-writing{% if place == 'top' %} top{% elif place == 'career' %} in-career{% endif %}" id="writing" aria-labelledby="writing-h">
-  <h2 class="sec-h" id="writing-h">{% if place == 'career' %}Writing{% else %}<a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a>{% endif %}</h2>
+<section class="home-writing{% if place == 'top' %} top{% elif place == 'career' %} in-career{% elif place == 'side' %} side{% endif %}" id="writing" aria-labelledby="writing-h">
+  <h2 class="sec-h" id="writing-h">{% if place == 'career' or place == 'side' %}Writing{% else %}<a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a>{% endif %}</h2>
   <ol class="posts" aria-label="Latest writing">
     {% for page in writing.pages | slice(end=3) %}
     <li>

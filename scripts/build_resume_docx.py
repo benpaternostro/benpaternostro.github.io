@@ -193,15 +193,6 @@ def build_docx_bytes(resume: dict) -> bytes:
             )
         )
 
-    # Skills
-    if resume.get("skills"):
-        add_section_heading("Skills")
-        for skill in resume["skills"]:
-            inner = run_xml(f"{skill['name']}: ", bold=True, size_pt=10, color=INK) + run_xml(
-                ", ".join(skill["keywords"]), size_pt=10, color=INK
-            )
-            paragraphs.append(p_xml(inner, before=0, after=55, line=264))
-
     # Work Experience
     if resume.get("experience"):
         add_section_heading("Work Experience")
@@ -286,6 +277,15 @@ def build_docx_bytes(resume: dict) -> bytes:
                     )
                 )
                 append_role_body(item)
+
+    # Skills
+    if resume.get("skills"):
+        add_section_heading("Skills")
+        for skill in resume["skills"]:
+            inner = run_xml(f"{skill['name']}: ", bold=True, size_pt=10, color=INK) + run_xml(
+                ", ".join(skill["keywords"]), size_pt=10, color=INK
+            )
+            paragraphs.append(p_xml(inner, before=0, after=55, line=264))
 
     # Education
     if resume.get("education"):

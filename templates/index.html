@@ -31,7 +31,7 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": {{ resume.basics.name | json_encode | safe }},
-        "jobTitle": {{ resume.basics.headline | json_encode | safe }},
+        "jobTitle": {{ current.role | json_encode | safe }},
         "description": {{ intro | json_encode | safe }},
         "url": {{ resume.basics.website | json_encode | safe }},
         "homeLocation": { "@type": "Place", "name": {{ resume.basics.location | json_encode | safe }} },
@@ -49,7 +49,7 @@
   <p>{{ resume.basics.short_bio | markdown(inline=true) | safe }}</p>
   <nav class="links" aria-label="Links">
     <a href="{{ get_url(path='@/resume-print.md') }}">Résumé</a>
-    {% if writing.pages and config.extra.home_writing in ["link", "link+top", "link+career"] %}<a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a>{% endif %}
+    {% if writing.pages and config.extra.home_writing in ["link", "link+top", "link+career", "link+side"] %}<a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a>{% endif %}
     <a href="mailto:{{ resume.basics.email }}">Email</a>
     {% for link in resume.links %}
     <a href="{{ link.url | safe }}">{{ link.label }}</a>
@@ -89,28 +89,25 @@
   {% if writing.pages and config.extra.home_writing == "link+career" %}{% set place = "career" %}{% include "partials/home-writing.html" %}{% endif %}
   </div>
 
-  {% if resume.projects %}
-  {% set project = resume.projects | first %}
   {% set pins = load_data(path="data/pinned.json") | slice(end=3) %}
-  <section id="projects" aria-labelledby="proj-h">
-    <h2 class="sec-h" id="proj-h">{% if pins %}Side projects{% else %}Side project{% endif %}</h2>
-    {% if project.image %}
-    {% set image = resize_image(path=project.image, width=720, op="fit_width", format="webp", quality=82) %}
-    <a class="proj-shot" href="{{ project.url | safe }}" aria-label="Open {{ project.name }}">
-      <img class="proj-img" src="{{ image.url | safe }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ project.image_alt }}" loading="lazy" decoding="async" />
-    </a>
+  {% set has_side_writing = writing.pages and config.extra.home_writing == "link+side" %}
+  {% if has_side_writing or pins %}
+  <div class="col-side">
+    {% if has_side_writing %}{% set place = "side" %}{% include "partials/home-writing.html" %}{% endif %}
+    {% if pins %}
+    <section id="projects"{% if has_side_writing %} class="side-after"{% endif %} aria-labelledby="proj-h">
+      <h2 class="sec-h" id="proj-h">Open source</h2>
+      <ul class="repos" aria-label="Pinned repositories">
+        {% for pin in pins %}
+        <li>
+          <a class="repo-link" href="{{ pin.url | safe }}">{{ pin.name }}</a>
+          {% if pin.note %}<p class="repo-desc">{{ pin.note }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
     {% endif %}
-    <div class="proj-row">
-      <a class="proj-link" href="{{ project.url | safe }}">{{ project.name }}</a>
-      <p class="proj-desc">{{ project.short_summary | default(value=project.summary) }}</p>
-    </div>
-    {% for pin in pins %}
-    <div class="proj-row proj-pin">
-      <a class="proj-link" href="{{ pin.url | safe }}">{{ pin.name }}</a>
-      {% if pin.note %}<p class="proj-desc">{{ pin.note }}</p>{% endif %}
-    </div>
-    {% endfor %}
-  </section>
+  </div>
   {% endif %}
 </div>
 

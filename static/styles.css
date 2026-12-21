@@ -160,28 +160,27 @@ body {
   white-space: nowrap;
 }
 
-.proj-shot {
-  display: block;
-  text-decoration: none;
-  margin-bottom: 10px;
+.side-after {
+  margin-top: 36px;
 }
 
-.proj-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--rule);
+.repos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.proj-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
+.repos li {
+  padding: 8px 0 11px;
+  border-bottom: 1px solid var(--rule);
 }
 
-.proj-link {
-  font-size: 16.5px;
+.repos li:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+.repo-link {
+  font-size: 16px;
   font-weight: 500;
   color: var(--ink);
   text-decoration: underline;
@@ -189,17 +188,17 @@ body {
   text-underline-offset: 3px;
   display: inline-flex;
   align-items: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-height: 36px;
 }
 
-.proj-link:hover {
+.repo-link:hover {
   text-decoration-thickness: 2px;
 }
 
-.proj-desc {
+.repo-desc {
   margin: 0;
   font-size: 14.5px;
+  line-height: 1.45;
   color: var(--muted);
 }
 
@@ -213,7 +212,10 @@ a:focus-visible {
     padding: 40px 20px 56px;
   }
   .hero {
-    margin-bottom: 30px;
+    margin-bottom: 28px;
+  }
+  .links {
+    gap: 0 16px;
   }
   .cols {
     grid-template-columns: 1fr;
@@ -226,22 +228,6 @@ a:focus-visible {
   * {
     scroll-behavior: auto;
   }
-}
-
-.proj-pin {
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 0 12px;
-  margin-top: 2px;
-  border-top: 1px solid var(--rule);
-}
-
-.proj-pin .proj-link {
-  margin-right: auto;
-}
-
-.proj-pin .proj-desc {
-  padding-bottom: 10px;
 }
 
 /* Writing */
@@ -580,11 +566,24 @@ a:focus-visible {
   border-top: 0;
 }
 
-.home-writing.in-career .posts {
+.home-writing.side {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.home-writing.in-career .posts,
+.home-writing.side .posts {
   max-width: none;
 }
 
-.home-writing.in-career .post-link {
+.home-writing.side .posts li {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-writing.in-career .post-link,
+.home-writing.side .post-link {
   padding: 0;
   text-wrap: pretty;
 }

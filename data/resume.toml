@@ -1,49 +1,32 @@
 [basics]
 name = "Ben Paternostro"
-headline = "AI Software Engineer"
-hero_title = "I'm Ben, a software engineer"
-hero_accent = "in Sydney."
-hero_intro = "I build full-stack features at **Octet**, mostly with AI coding tools. Before that I worked mainly in test automation and site reliability."
-short_bio = "Software engineer in Sydney. Building at **Octet**, previously test automation and site reliability."
-contact_note = "I'm based in Sydney. Email is the best way to reach me."
+headline = "Senior Software Engineer"
+short_bio = "Software engineer in Sydney. Building full-stack features at **Octet**. Before that, feature delivery, test automation and site reliability at Greenstone and Rokt."
 location = "Sydney, Australia"
 timezone = "Australia/Sydney"
 website = "https://benpaternostro.com"
 email = "contact@benpaternostro.com"
-summary = "Full-stack engineer shipping customer-facing software with AI-assisted workflows, rigorous testing, and production observability."
+summary = "Software engineer with 10 years across full-stack product delivery, site reliability and test platforms, working in .NET, TypeScript and AWS. Currently building full-stack features at Octet with coding agents (Claude Code, Codex, Cursor)."
+
 [[links]]
 label = "LinkedIn"
 url = "https://www.linkedin.com/in/benpaternostro"
 
-[[now]]
-label = "Building"
-value = "Full-stack features on a finance platform"
-
-[[now]]
-label = "Stack"
-value = ".NET Core, Vue.js, Blazor, SQL Server, AWS"
-
-[[now]]
-label = "Agents"
-value = "Claude Code, Codex, Cursor"
+[[links]]
+label = "GitHub"
+url = "https://github.com/benpaternostro"
 
 [[experience]]
 company = "Octet"
 role = "AI Software Engineer"
 kind = "build"
-timeline_summary = "Full-stack features and platform improvements on a finance platform, with AI-assisted engineering from design to release."
 start_date = "Sep 2026"
 end_date = "Present"
 location = "Sydney, NSW, Australia"
-summary = "Deliver full-stack features and platform improvements across Octet's finance platform, using AI-assisted engineering across design, development, testing and release."
+summary = "Full-stack engineer on Octet's finance platform (.NET Core, Vue.js, Blazor, SQL Server, AWS)."
 highlights = [
-  "Build new features and modernise existing functionality across .NET Core services, Vue.js and Blazor frontends, APIs and integrations",
-  "Use coding agents (Codex, Claude Code, Cursor) for implementation, refactoring, testing and documentation, applying reusable prompts and engineering standards while reviewing and validating generated code",
-  "Work directly with business stakeholders to translate requirements into PRDs, technical specifications, implementation plans and acceptance criteria",
-  "Develop SQL Server-backed workflows, including schema design, migrations, query optimisation and reporting, maintaining data integrity across application services and integrations",
-  "Support AWS infrastructure and CI/CD workflows using Azure DevOps and GitHub, improving environment separation, release controls, rollback and recovery across development, staging and production",
-  "Write and maintain unit, integration, API, frontend and end-to-end tests, incorporating automated checks into pull requests and release workflows",
-  "Develop production observability through structured logging, metrics, traces, dashboards and alerts, investigating incidents and addressing root causes"
+  "Build and modernise features across .NET Core services, Vue.js and Blazor frontends, SQL Server workflows and API integrations",
+  "Use Claude Code, Codex and Cursor for implementation, refactoring and tests, applying shared engineering standards and reviewing generated code"
 ]
 
 [[experience]]
@@ -52,20 +35,15 @@ short_company = "Greenstone"
 role = "Senior Software Engineer"
 kind = "build"
 timeline_group = "greenstone-2025"
-timeline_role = "Senior Software Engineer, from Senior QA Engineer"
-timeline_summary = "Feature delivery and observability for insurance and financial services portals serving tens of thousands of users."
 start_date = "Mar 2026"
 end_date = "Aug 2026"
 location = "Sydney, NSW, Australia"
-summary = "Own feature delivery and platform observability across customer-facing insurance and financial services portals serving tens of thousands of users."
+summary = "Owned feature delivery and observability across customer-facing insurance portals serving tens of thousands of users."
 highlights = [
-  "Led adoption of OpenTelemetry, OpenFeature (with LaunchDarkly), and Storybook, enabling end-to-end observability, progressive feature delivery, and component development with a visual-regression testing layer",
-  "Deliver most feature work with coding agents (Claude Code, Codex, GitHub Copilot), applying established planning and implementation patterns while managing context quality and model cost",
-  "Hold AI-written code to the same bar as any other change (TDD, review, observability), using MCP integrations to give agents the project context needed for planning and implementation",
-  "Consolidated observability into Datadog (logs, metrics, traces, RUM) for unified system visibility",
-  "Improved the E2E framework to run in ~2 minutes by spinning up ephemeral environments in CI, bypassing third-party auth, caching sessions, and parallelising test execution",
-  "Built a self-service test-data API into the pre-prod login flow, replacing manual DB access and becoming the organisation's default entry point to test environments",
-  "Moved the team to routine business-hours deployments, making out-of-hours releases and manual production validation the exception rather than the norm"
+  "Led adoption of OpenTelemetry, OpenFeature with LaunchDarkly, Storybook visual regression and Datadog consolidation (logs, metrics, traces, RUM)",
+  "Delivered feature work with coding agents (Claude Code, Codex, GitHub Copilot) using MCP project context, holding generated code to TDD and review",
+  "Cut E2E suite runtime to ~2 minutes by spinning up ephemeral CI environments, bypassing third-party auth in test environments, caching sessions and parallelising runs",
+  "Built a self-service test-data API replacing manual DB access and moved the team to routine business-hours deployments, replacing out-of-hours releases"
 ]
 
 [[experience]]
@@ -76,15 +54,10 @@ timeline_group = "greenstone-2025"
 start_date = "Mar 2025"
 end_date = "Feb 2026"
 location = "Sydney, NSW, Australia"
-summary = "Owned test automation strategy, frameworks, and test observability across customer-facing portals."
 highlights = [
-  "Designed and implemented a Playwright end-to-end testing framework replacing legacy Selenium",
-  "Integrated test framework into Azure DevOps pipelines for release-gated automation",
-  "Built custom Teams notifications and observability dashboards for test outcomes",
-  "Implemented visual regression testing for large-scale dynamic PDF rendering",
-  "Built API automation using generated OpenAPI clients to improve onboarding",
-  "Authored RFCs and engineering proposals covering continuous delivery, canary deployments, and test observability",
-  "Led workshops and pair-programming sessions to uplift QA and engineering teams"
+  "Replaced legacy Selenium with a Playwright E2E framework integrated into Azure DevOps release-gated pipelines and observability dashboards",
+  "Built visual regression testing for large-scale dynamic PDF rendering and API automation from generated OpenAPI clients",
+  "Authored RFCs for continuous delivery, canary deployments and test observability, and ran engineering workshops and pairing sessions"
 ]
 
 [[experience]]
@@ -92,52 +65,36 @@ company = "Simpology Australia"
 short_company = "Simpology"
 role = "QA Automation Lead"
 kind = "test"
-timeline_summary = "Company-wide automation strategy, roadmap and platform implementation."
 start_date = "Mar 2024"
 end_date = "Jan 2025"
 location = "Sydney, NSW, Australia"
-summary = "Led company-wide automation strategy, roadmap, and platform implementation."
 highlights = [
-  "Defined organisational test automation strategy and rollout roadmap",
-  "Built Playwright E2E and Postman/Newman API frameworks with CI/CD integration",
-  "Drove shift-left testing and improved application testability with developer collaboration",
-  "Migrated legacy Cypress/Selenium suites and implemented infrastructure automation",
-  "Embedded observability and business metrics for ROI and quality reporting",
-  "Mentored and upskilled manual testers into automation engineers through workshops, pairing, and documentation"
+  "Defined company-wide test automation strategy and built Playwright E2E and Postman/Newman API frameworks, replacing legacy Cypress and Selenium suites",
+  "Mentored manual testers into automation engineers through workshops, pairing, documentation and shift-left collaboration"
 ]
 
 [[experience]]
 company = "DroneShield"
 role = "Senior Software QA Engineer"
 kind = "test"
-timeline_summary = "QA automation and release quality for distributed systems and hardware/software integration."
 start_date = "Oct 2023"
 end_date = "Mar 2024"
 location = "Sydney, NSW, Australia"
-summary = "Owned QA automation and release quality for distributed systems and hardware/software integration."
-highlights = [
-  "Designed and maintained automation frameworks in CI/CD pipelines",
-  "Improved frontend and integration test coverage across complex distributed systems",
-  "Partnered with engineering teams on risk-based test planning and release readiness"
-]
+summary = "Owned QA automation frameworks, CI/CD release quality and distributed hardware/software integration coverage."
 
 [[experience]]
 company = "Rokt"
 role = "Senior Site Reliability Engineer"
 kind = "run"
 timeline_group = "rokt-2020"
-timeline_role = "Senior Site Reliability Engineer, from Software Engineer (QA)"
-timeline_summary = "Quality platforms across a 100+ service ecosystem, then reliability initiatives across cloud-native services."
 start_date = "Feb 2023"
 end_date = "Sep 2023"
 location = "Sydney, NSW, Australia"
-summary = "Led reliability initiatives across cloud-native services with incident management ownership."
 highlights = [
-  "Led high-severity incidents through investigation, mitigation, and resolution, and facilitated incident-management training across teams",
-  "Implemented SLOs and tuned alerting strategies to reduce operational noise",
-  "Drove service-catalog ownership models, reliability scorecards, and service tiering",
-  "Supported full continuous delivery: releases gated only by automated tests, rolled out via Argo Rollouts, and monitored in Datadog with automated rollback",
-  "Built automation and tooling in Go, Python, Bash, and Terraform across AWS and Kubernetes"
+  "Led high-severity incidents from investigation to resolution and facilitated incident-management training across engineering teams",
+  "Implemented SLOs, tuned alerting to cut operational noise, and drove service-catalog ownership, reliability scorecards and service tiering",
+  "Supported continuous delivery with automated test gates, Argo Rollouts progressive delivery and Datadog monitoring with automated rollback",
+  "Built reliability automation and tooling in Go, Python, Bash and Terraform across AWS and Kubernetes"
 ]
 
 [[experience]]
@@ -148,12 +105,11 @@ timeline_group = "rokt-2020"
 start_date = "May 2021"
 end_date = "Jan 2023"
 location = "Sydney, NSW, Australia"
-summary = "Built multi-language quality platforms for functional, contract, visual, and load testing across a 100+ service ecosystem."
+summary = "Built multi-language quality platforms across a 100+ service ecosystem."
 highlights = [
   "Implemented Pact contract testing across more than a dozen services in multiple languages",
-  "Rolled out visual regression testing, reducing customer-reported UI defects and enabling safer CI/CD deployments",
-  "Built k6 performance and load testing for experimentation and production traffic replay",
-  "Delivered company-wide training, demos, and framework handovers; received the company-wide 'Hidden Value' award"
+  "Rolled out visual regression testing to cut customer-reported UI defects and built k6 load testing with production traffic replay",
+  "Delivered company-wide framework training and handovers; received the 'Hidden Value' award"
 ]
 
 [[experience]]
@@ -164,44 +120,26 @@ timeline_group = "rokt-2020"
 start_date = "Feb 2020"
 end_date = "May 2021"
 location = "Sydney, Australia"
-summary = "Built automation for microservices and ML-adjacent systems in an agile delivery environment."
-highlights = [
-  "Implemented functional, integration, and contract test coverage",
-  "Improved existing Selenium/Gauge end-to-end framework",
-  "Collaborated cross-functionally on test strategy and edge-case design"
-]
+summary = "Built functional, integration, contract and Selenium/Gauge E2E automation for microservices and ML-adjacent systems."
 
 [[experience]]
 company = "Prospa"
 role = "Software Development Engineer in Test"
 kind = "test"
-timeline_summary = "Reusable automation frameworks and CI/CD-based quality gates."
 start_date = "May 2019"
 end_date = "Jan 2020"
 location = "Sydney, Australia"
-summary = "Built reusable automation frameworks and enabled CI/CD-based quality gates."
-highlights = [
-  "Built Protractor UI and Mocha/Chai API test frameworks",
-  "Implemented Appium mobile automation and test-data generation tooling",
-  "Coached manual testers and developers on test automation practices"
-]
+summary = "Built reusable Protractor, Mocha/Chai and Appium test frameworks with CI/CD quality gates and coached teams on automation."
 
 [[experience]]
 company = "Medical Director"
 role = "Software Engineer"
 kind = "build"
 timeline_group = "medical-director-2016"
-timeline_role = "Software Engineer, from the graduate program"
-timeline_summary = "Full-stack development and test automation."
 start_date = "Oct 2017"
 end_date = "Apr 2019"
 location = "Sydney, Australia"
-summary = "Worked across full-stack development, TDD, and CI/CD automation in agile teams."
-highlights = [
-  "Delivered end-to-end product features",
-  "Maintained and improved CI/CD pipelines",
-  "Contributed to test-first engineering practices"
-]
+summary = "Delivered full-stack product features, TDD practices and CI/CD pipeline improvements in agile teams."
 
 [[experience]]
 company = "Medical Director"
@@ -211,11 +149,7 @@ timeline_group = "medical-director-2016"
 start_date = "Apr 2016"
 end_date = "Sep 2017"
 location = "Sydney, Australia"
-summary = "Joined through a graduate engineering program with rotations across software development and test automation."
-highlights = [
-  "Built feature automation and dashboard tooling",
-  "Delivered bug fixes and enhancements across frontend and backend systems"
-]
+summary = "Completed graduate engineering rotations building frontend/backend enhancements, dashboards and test automation."
 
 [[education]]
 institution = "Western Sydney University"
@@ -232,39 +166,26 @@ start_date = "2015"
 end_date = "2015"
 
 [[skills]]
-name = "AI Tooling"
-highlight = true
-keywords = ["Claude Code", "Codex", "Cursor", "GitHub Copilot", "MCP", "Agent Skills"]
-
-[[skills]]
 name = "Programming Languages"
 keywords = ["TypeScript", "JavaScript", "C#", "Python", "Go", "SQL", "PowerShell", "Bash"]
 
 [[skills]]
 name = "Frameworks & Data"
-keywords = [".NET Core", "Vue.js", "Blazor", "SQL Server", "REST APIs", "OpenAPI", "Storybook", "LaunchDarkly"]
+keywords = [".NET Core", "Vue.js", "Blazor", "SQL Server", "REST APIs", "OpenAPI", "Storybook", "OpenFeature", "LaunchDarkly"]
 
 [[skills]]
 name = "Cloud & DevOps"
-keywords = ["AWS", "Azure", "Kubernetes", "Terraform", "Docker", "CI/CD", "GitHub", "Azure DevOps", "Buildkite", "Octopus Deploy"]
+keywords = ["AWS", "Azure", "Kubernetes", "Terraform", "Docker", "Argo Rollouts", "CI/CD", "GitHub", "Azure DevOps", "Buildkite", "Octopus Deploy"]
 
 [[skills]]
 name = "Quality & Observability"
 keywords = ["Playwright", "Test-Driven Development", "Visual Regression", "Contract Testing", "Pact", "k6", "Datadog", "OpenTelemetry", "RUM", "SLOs"]
 
-[[awards]]
-title = "Australian Computer Society Foundation Scholarship"
-
-[[awards]]
-title = "Dean's Merit List"
-
-[[awards]]
-title = "Australian Government Scholarship"
+[[skills]]
+name = "AI Tooling"
+keywords = ["Claude Code", "Codex", "Cursor", "GitHub Copilot", "MCP", "Agent Skills"]
 
 [[projects]]
-name = "Fishmore"
-summary = "A fishing forecast app with weather, tides, bite times, catch logging, and spot alerts."
-short_summary = "Fishing forecast app"
-url = "https://fishmore.app"
-image = "assets/fishmore-app.jpg"
-image_alt = "Fishmore's best-pick card for Narrabeen Lagoon showing a 4.5 out of 5 Optimal rating, a 24-hour fishing and tide clock with a 1 to 4 pm best window, and weather readings using sample data."
+name = "Model router for Hermes Agent"
+summary = "Wrote a plugin for the open-source Hermes Agent framework that uses Google's Gemini Decisions API to classify chat messages and route between lighter and heavier models, with rule-based floors and a timeout fallback. Replayed 98 real messages: 550 ms median latency, under a cent total, model changed on 17, showing where my own rules overruled correct calls."
+url = "https://benpaternostro.com/writing/hermes-complexity-routing/"

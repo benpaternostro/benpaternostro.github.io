@@ -339,15 +339,6 @@
       <hr class="top" />
 
       <section>
-        <h2>Skills</h2>
-        {% for skill in resume.skills %}
-        <div class="skill-row">
-          <span class="skill-label">{{ skill.name }}:</span> {{ skill.keywords | join(sep=", ") }}
-        </div>
-        {% endfor %}
-      </section>
-
-      <section>
         <h2>Work Experience</h2>
         {% set_global previous_group = "" %}
         {% for item in resume.experience %}
@@ -418,6 +409,15 @@
       </section>
 
       <section>
+        <h2>Skills</h2>
+        {% for skill in resume.skills %}
+        <div class="skill-row">
+          <span class="skill-label">{{ skill.name }}:</span> {{ skill.keywords | join(sep=", ") }}
+        </div>
+        {% endfor %}
+      </section>
+
+      <section>
         <h2>Education</h2>
         <ul>
           {% for e in resume.education %}
@@ -439,7 +439,7 @@
       <section>
         <h2>Projects</h2>
         <ul>
-          {% for p in resume.projects %}<li><strong>{{ p.name }}:</strong> {{ p.summary }}{% if p.url %} (<a href="{{ p.url }}">{{ p.url | replace(from="https://", to="") }}</a>){% endif %}</li>{% endfor %}
+          {% for p in resume.projects %}<li><strong>{{ p.name }}:</strong> {{ p.summary }}{% if p.url %} (<a href="{{ p.url }}">{{ p.url | replace(from="https://", to="") | trim_end_matches(pat="/") }}</a>){% endif %}</li>{% endfor %}
         </ul>
       </section>
       {% endif %}

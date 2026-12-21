@@ -86,7 +86,13 @@ class ResumeDataContracts(unittest.TestCase):
         basics = self.resume["basics"]
         self.assertIn("**Octet**", basics.get("short_bio", ""))
         self.assertIn("Sydney", basics.get("short_bio", ""))
-        self.assertIn("Full-stack engineer", basics["summary"])
+        self.assertTrue(basics["summary"].startswith("Software engineer with 10 years"))
+
+    def test_resume_stays_within_two_page_budget(self) -> None:
+        highlights = [h for item in self.resume["experience"] for h in item.get("highlights", [])]
+        self.assertLessEqual(len(highlights), 19)
+        for bullet in highlights:
+            self.assertLessEqual(len(bullet.split()), 28, bullet)
 
     def test_current_role_leads_the_experience_list(self) -> None:
         current = self.resume["experience"][0]
@@ -124,13 +130,15 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertIn("mailto:contact@benpaternostro.com", self.home.links)
         self.assertIn("https://benpaternostro.com/resume/print/", self.home.links)
         self.assertIn("https://www.linkedin.com/in/benpaternostro", self.home.links)
-        self.assertIn("https://fishmore.app", self.home.links)
-        self.assertIn("Fishmore", self.home.text)
+        self.assertIn("https://github.com/benpaternostro", self.home.links)
+        self.assertNotIn("fishmore", self.home_html.lower())
         self.assertNotIn("angla.xyz", self.home_html)
 
     def test_homepage_links_at_most_three_pinned_repos(self) -> None:
         pins = json.loads((ROOT / "data/pinned.json").read_text(encoding="utf-8"))
-        repo_links = [link for link in self.home.links if link.startswith("https://github.com/")]
+        repo_links = [
+            link for link in self.home.links if link.startswith("https://github.com/benpaternostro/")
+        ]
         self.assertEqual([pin["url"] for pin in pins[:3]], repo_links)
         self.assertLessEqual(len(repo_links), 3)
         for pin in pins[:3]:
@@ -185,21 +193,17 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertEqual("Ben Paternostro", person["name"])
         self.assertEqual("https://benpaternostro.com", person["url"])
         self.assertEqual("Octet", person["worksFor"]["name"])
+        self.assertEqual("AI Software Engineer", person["jobTitle"])
         self.assertIn("https://www.linkedin.com/in/benpaternostro", person["sameAs"])
+        self.assertIn("https://github.com/benpaternostro", person["sameAs"])
 
     def test_every_fragment_link_resolves(self) -> None:
         for link in self.home.links:
             if link.startswith("#"):
                 self.assertIn(link[1:], self.home.ids)
 
-    def test_project_cover_is_published_as_webp(self) -> None:
-        self.assertTrue(self.home.images)
-        for url in self.home.images:
-            self.assertNotIn("prototypes", url)
-            asset = built_site() / urlsplit(url).path.lstrip("/")
-            self.assertTrue(asset.is_file())
-            self.assertEqual(".webp", asset.suffix)
-            self.assertLess(asset.stat().st_size, 100_000)
+    def test_homepage_has_zero_images(self) -> None:
+        self.assertEqual([], self.home.images)
 
     def test_print_resume_keeps_every_role_and_highlight(self) -> None:
         with (ROOT / "data/resume.toml").open("rb") as source:
@@ -222,11 +226,17 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertNotIn("&mdash;", self.print_html)
         self.assertNotIn("<table", self.print_html)
         self.assertNotIn("<img", self.print_html)
-        for heading in ("Skills", "Work Experience", "Education", "Honours & Awards", "Projects"):
+        for heading in ("Work Experience", "Skills", "Education", "Projects"):
             self.assertIn(heading, self.print_document.text)
+        self.assertLess(
+            self.print_html.index("<h2>Work Experience</h2>"),
+            self.print_html.index("<h2>Skills</h2>"),
+        )
+        self.assertNotIn("Honours & Awards", self.print_document.text)
         self.assertNotIn("Selected Projects", self.print_document.text)
         self.assertNotIn("Honors & Awards", self.print_document.text)
         self.assertIn("linkedin.com/in/benpaternostro", self.print_document.text)
+        self.assertIn("github.com/benpaternostro", self.print_document.text)
         self.assertIn("(2015)", self.print_document.text)
         self.assertNotIn("2015 - 2015", self.print_document.text)
         self.assertNotIn("2015\u20132015", self.print_document.text)
@@ -412,7 +422,7 @@ class WritingSectionContracts(unittest.TestCase):
     def test_home_writing_option_is_valid(self) -> None:
         with (ROOT / "config.toml").open("rb") as source:
             config = tomllib.load(source)
-        self.assertIn(config["extra"]["home_writing"], {"link", "list", "top", "link+top", "link+career"})
+        self.assertIn(config["extra"]["home_writing"], {"link", "list", "top", "link+top", "link+career", "link+side"})
 
 
 class ResumeDocxContracts(unittest.TestCase):
@@ -495,14 +505,16 @@ class ResumeDocxContracts(unittest.TestCase):
             self.resume["basics"]["email"],
             "benpaternostro.com",
             "linkedin.com/in/benpaternostro",
-            "Skills",
+            "github.com/benpaternostro",
             "Work Experience",
+            "Skills",
             "Education",
-            "Honours & Awards",
             "Projects",
             "(2015)",
         ):
             self.assertIn(expected, full_text)
+        self.assertNotIn("Honours & Awards", full_text)
+        self.assertLess(full_text.index("Work Experience"), full_text.index("Skills"))
         for skill in self.resume["skills"]:
             self.assertIn(skill["name"], full_text)
             for kw in skill["keywords"]:
@@ -520,6 +532,7 @@ class ResumeDocxContracts(unittest.TestCase):
             for p in doc.findall(f".//{w}p")
         ]
         wt_only_text = "\n".join(wt_only_lines)
+        self.assertLessEqual(len(wt_only_text.split()), 750)
         for expected_line in (
             "AI Software Engineer, Octet Sep 2026 - Present",
             "Greenstone Financial Services Mar 2025 - Aug 2026",
