@@ -1,5 +1,6 @@
 from html.parser import HTMLParser
 from pathlib import Path
+import html
 import json
 import re
 import struct
@@ -115,19 +116,20 @@ class BuiltSiteContracts(unittest.TestCase):
     def setUpClass(cls) -> None:
         site = built_site()
         cls.home_html = (site / "index.html").read_text()
-        cls.print_html = (site / "resume/print/index.html").read_text()
+        cls.print_html = (site / "resume/index.html").read_text()
+        cls.old_print_html = (site / "resume/print/index.html").read_text()
         cls.not_found_html = (site / "404.html").read_text()
         cls.home = Document(cls.home_html)
         cls.print_document = Document(cls.print_html)
 
     def test_homepage_has_minimal_identity_and_links(self) -> None:
         self.assertIn("Ben Paternostro", self.home.text)
-        self.assertIn("Software engineer in Sydney, working at <strong>Octet</strong>.", self.home_html)
+        self.assertIn("Software engineer in Sydney, working at Octet.", self.home_html)
         self.assertNotIn("**", self.home_html)
         self.assertEqual(
             [
                 "#main",
-                "https://benpaternostro.com/resume/print/",
+                "https://benpaternostro.com/resume/",
                 "mailto:contact@benpaternostro.com",
                 "https://www.linkedin.com/in/benpaternostro",
             ],
@@ -145,17 +147,36 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertFalse((ROOT / "data/pinned.json").exists())
         self.assertFalse((ROOT / "scripts/fetch_pins.py").exists())
 
-    def test_homepage_lists_seven_companies_newest_first(self) -> None:
+    def test_homepage_lists_seven_companies_with_their_years(self) -> None:
         self.assertEqual(["2026", "2025", "2024", "2023", "2020", "2019", "2016"], self.home.years)
-        for company in ("Octet", "Greenstone", "Simpology", "DroneShield", "Rokt", "Prospa", "Medical Director"):
-            self.assertIn(company, self.home.text)
+        rows = [
+            [" ".join(html.unescape(re.sub(r"<[^>]+>", "", cell)).split()) for cell in re.findall(r'<span class="[a-z]+">(.*?)</span>', row, re.S)]
+            for row in re.findall(r"<li>(.*?)</li>", self.home_html, re.S)
+        ]
+        self.assertEqual(
+            [
+                ["Octet", "2026 to now"],
+                ["Greenstone", "2025 to 2026"],
+                ["Simpology", "2024 to 2025"],
+                ["DroneShield", "2023 to 2024"],
+                ["Rokt", "2020 to 2023"],
+                ["Prospa", "2019 to 2020"],
+                ["Medical Director", "2016 to 2019"],
+            ],
+            rows,
+        )
+
+    def test_homepage_says_what_he_does_in_the_words_of_the_summary(self) -> None:
+        basics = tomllib.loads((ROOT / "data/resume.toml").read_text())["basics"]
+        focus = basics["focus"]
+        self.assertIn(f'<p class="focus">{focus}</p>', self.home_html)
+        self.assertIn(focus[0].lower() + focus[1:].rstrip("."), basics["summary"])
 
     def test_homepage_ships_zero_javascript_and_no_em_dashes(self) -> None:
         self.assertNotIn("\u2014", self.home_html)
         self.assertNotIn("&mdash;", self.home_html)
         scripts = re.findall(r"<script\b[^>]*>", self.home_html)
         self.assertEqual(['<script type="application/ld+json">'], scripts)
-        self.assertFalse((built_site() / "trace.js").exists())
 
     def test_link_preview_metadata_is_published(self) -> None:
         self.assertIn('property="og:title"', self.home_html)
@@ -206,7 +227,31 @@ class BuiltSiteContracts(unittest.TestCase):
             ("Medical Director", "Apr 2016 - Apr 2019"),
         ):
             self.assertIn(span, self.print_document.text)
-            self.assertEqual(1, self.print_html.count(f'<span class="company-name">{company}</span>'))
+            self.assertEqual(1, self.print_html.count(f"<h3>{company}</h3>"))
+
+    def test_old_print_address_redirects_to_the_resume(self) -> None:
+        self.assertIn("https://benpaternostro.com/resume/", self.old_print_html)
+        self.assertIn('<meta http-equiv="refresh" content="0; url=https://benpaternostro.com/resume/" />', self.old_print_html)
+        self.assertIn('<link rel="canonical" href="https://benpaternostro.com/resume/" />', self.old_print_html)
+        # Links already shared show his name in chat previews, and work without scripts
+        self.assertIn("<title>Ben Paternostro, résumé</title>", self.old_print_html)
+        self.assertNotIn("<script", self.old_print_html)
+
+    def test_resume_pdf_is_published_and_matches_the_page(self) -> None:
+        pdf = (built_site() / "resume/Ben-Paternostro-Resume.pdf").read_bytes()
+        self.assertTrue(pdf.startswith(b"%PDF"))
+        self.assertIn(
+            "https://benpaternostro.com/resume/Ben-Paternostro-Resume.pdf",
+            self.print_document.links,
+        )
+        result = subprocess.run(
+            [sys.executable, "scripts/build_resume_pdf.py", "--check"], cwd=ROOT, capture_output=True, text=True
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_resume_page_speaks_to_the_reader(self) -> None:
+        self.assertNotIn("ATS", self.print_document.text)
+        self.assertNotIn("application portals", self.print_document.text)
 
     def test_print_resume_is_ats_friendly_and_links_docx(self) -> None:
         self.assertNotIn("\u2014", self.print_html)
@@ -227,7 +272,7 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertNotIn("github.com", self.print_html.lower())
         self.assertNotIn("/writing/", self.print_html.lower())
         self.assertIn("linkedin.com/in/benpaternostro", self.print_document.text)
-        self.assertIn("(2015)", self.print_document.text)
+        self.assertIn('<span class="dates">2015</span>', self.print_html)
         self.assertNotIn("2015 - 2015", self.print_document.text)
         self.assertNotIn("2015\u20132015", self.print_document.text)
         self.assertIn(
@@ -248,29 +293,22 @@ class FontDeliveryContracts(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.site = built_site()
         cls.home_html = (cls.site / "index.html").read_text()
-        cls.print_html = (cls.site / "resume/print/index.html").read_text()
+        cls.print_html = (cls.site / "resume/index.html").read_text()
         cls.styles = (cls.site / "styles.css").read_text()
 
-    def test_literata_font_is_shipped_and_preloaded(self) -> None:
+    def test_one_font_is_shipped_and_preloaded_on_both_pages(self) -> None:
+        shipped = sorted(font.name for font in (self.site / "fonts").glob("*.woff2"))
+        self.assertEqual(["literata-var.woff2"], shipped)
         asset = self.site / "fonts/literata-var.woff2"
-        self.assertTrue(asset.is_file())
         self.assertEqual(b"wOF2", asset.read_bytes()[:4])
-        self.assertLess(asset.stat().st_size, 80_000)
-        self.assertIn(
-            'rel="preload" href="https://benpaternostro.com/fonts/literata-var.woff2" as="font"',
-            " ".join(self.home_html.split()),
-        )
-        self.assertIn('url("/fonts/literata-var.woff2")', self.styles)
+        self.assertLess(asset.stat().st_size, 60_000)
         self.assertTrue((self.site / "fonts/literata-LICENSE.txt").is_file())
-
-    def test_every_shipped_font_is_used(self) -> None:
-        fonts = self.site / "fonts"
-        self.assertFalse(list(fonts.glob("*.ttf")))
-        pages = self.home_html + self.print_html + self.styles
-        shipped = sorted(font.name for font in fonts.glob("*.woff2"))
-        self.assertEqual(["inter-latin-wght-normal.woff2", "literata-var.woff2"], shipped)
-        for name in shipped:
-            self.assertIn(f"fonts/{name}", pages)
+        self.assertIn('url("fonts/literata-var.woff2")', self.styles)
+        for html in (self.home_html, self.print_html):
+            self.assertIn(
+                'rel="preload" href="https://benpaternostro.com/fonts/literata-var.woff2" as="font"',
+                " ".join(html.split()),
+            )
 
 
 class FaviconDeliveryContracts(unittest.TestCase):
@@ -297,7 +335,7 @@ class FaviconDeliveryContracts(unittest.TestCase):
             self.home_html.index("favicon.svg"),
         )
 
-    def test_svg_favicon_is_pure_ink_black_square_with_white_b(self) -> None:
+    def test_svg_favicon_is_a_white_b_on_ink(self) -> None:
         svg = self.site / "favicon.svg"
         self.assertTrue(svg.is_file())
         root = ElementTree.parse(svg).getroot()
@@ -324,13 +362,18 @@ class LookContracts(unittest.TestCase):
         cls.styles = (ROOT / "static/styles.css").read_text()
         cls.home_html = (built_site() / "index.html").read_text()
 
-    def test_page_is_pure_light_monochrome(self) -> None:
+    def test_page_is_white_and_ink(self) -> None:
         self.assertIn("color-scheme: only light", self.styles)
         self.assertNotIn("prefers-color-scheme", self.styles)
-        self.assertIn("--bg: #ffffff;", self.styles)
-        self.assertIn("--ink: #111111;", self.styles)
+        self.assertEqual({"#ffffff", "#111111", "#595956"}, set(re.findall(r"#[0-9a-f]{6}\b", self.styles)))
         self.assertIn('<meta name="theme-color" content="#ffffff" />', self.home_html)
         self.assertNotIn("localStorage", self.home_html)
+
+    def test_only_the_name_is_larger_and_there_are_no_rules(self) -> None:
+        screen = self.styles[: self.styles.index("@media print")]
+        sized = re.findall(r"([a-z0-9.:,\s-]+)\{[^{}]*font-size:", screen)
+        self.assertEqual({"body", "h1"}, {selector.strip() for selector in sized})
+        self.assertNotRegex(self.styles, r"\bborder(-[a-z]+)?:")
 
 
 class ResumeDocxContracts(unittest.TestCase):

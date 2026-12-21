@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{% set resume = load_data(path="data/resume.toml") %}{{ resume.basics.name }}, résumé{% endblock title %}
+{% block description %}{% set resume = load_data(path="data/resume.toml") %}Résumé of {{ resume.basics.name }}, {{ resume.basics.headline | lower }} in {{ resume.basics.location }}.{% endblock description %}
+{% block social %}<link rel="canonical" href="{{ get_url(path='@/resume.md') }}" />{% endblock social %}
+{% block content %}
+{% set resume = load_data(path="data/resume.toml") %}
+<main class="page resume" id="main">
+  <header>
+    <h1>{{ resume.basics.name }}</h1>
+    <p>{{ resume.basics.headline }} <span class="screen-only">in {{ resume.basics.location }}</span></p>
+    <nav class="links" aria-label="Links">
+      <a href="{{ get_url(path='@/_index.md') }}">Home</a>
+      <a href="mailto:{{ resume.basics.email }}">Email</a>
+      {% for link in resume.links %}<a href="{{ link.url | safe }}">{{ link.label }}</a>{% endfor %}
+      <a href="{{ get_url(path='resume/Ben-Paternostro-Resume.pdf') }}" aria-label="PDF résumé">PDF</a>
+      <a href="{{ get_url(path='resume/Ben-Paternostro-Resume.docx') }}" aria-label="Word résumé" download>Word</a>
+    </nav>
+    <ul class="contact print-only">
+      <li>{{ resume.basics.location }}</li>
+      <li><a href="mailto:{{ resume.basics.email }}">{{ resume.basics.email }}</a></li>
+      <li><a href="{{ resume.basics.website | safe }}">{{ resume.basics.website | replace(from="https://", to="") }}</a></li>
+      {% for link in resume.links %}<li><a href="{{ link.url | safe }}">{{ link.url | replace(from="https://www.", to="") | replace(from="https://", to="") }}</a></li>{% endfor %}
+    </ul>
+    <p class="summary">{{ resume.basics.summary }}</p>
+  </header>
+
+  <section class="part">
+    <h2>Work Experience</h2>
+    {% set_global previous_group = "" %}
+    {% for item in resume.experience %}
+    {% set group = item.timeline_group | default(value="") %}
+    {% if not group or group != previous_group %}
+    {% if group %}{% set roles = resume.experience | filter(attribute="timeline_group", value=group) %}{% else %}{% set roles = [item] %}{% endif %}
+    {% set oldest = roles | last %}
+    <section class="entry">
+      <div class="line"><h3>{{ item.company }}</h3>{% if roles | length > 1 %} <span class="dates print-only">{{ oldest.start_date }} - {{ item.end_date }}</span>{% endif %}</div>
+      {% for role in roles %}
+      <div class="role">
+        <div class="line"><h4>{{ role.role }}</h4> <span class="dates">{{ role.start_date }} - {{ role.end_date }}</span></div>
+        {% if role.summary %}<p>{{ role.summary }}</p>{% endif %}
+        {% if role.highlights %}<ul>{% for h in role.highlights %}<li>{{ h }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% set_global previous_group = group %}
+    {% endfor %}
+  </section>
+
+  <section class="part">
+    <h2>Skills</h2>
+    <dl class="skills">
+      {% for skill in resume.skills %}<div><dt>{{ skill.name }}:</dt> <dd>{{ skill.keywords | join(sep=", ") }}</dd></div>{% endfor %}
+    </dl>
+  </section>
+
+  <section class="part">
+    <h2>Education</h2>
+    {% for e in resume.education %}
+    <section class="entry">
+      <div class="line"><h3>{{ e.institution }}</h3></div>
+      <div class="role"><div class="line"><h4>{{ e.study_type }}, {{ e.area }}</h4> <span class="dates">{% if e.start_date == e.end_date %}{{ e.start_date }}{% else %}{{ e.start_date }} - {{ e.end_date }}{% endif %}</span></div></div>
+    </section>
+    {% endfor %}
+  </section>
+</main>
+{% endblock content %}

@@ -1,0 +1,16 @@
+{#- The page Zola puts at an old address. Only /resume/print/ uses it. -#}
+{% set resume = load_data(path="data/resume.toml") -%}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ resume.basics.name }}, résumé</title>
+    <meta name="description" content="Résumé of {{ resume.basics.name }}, {{ resume.basics.headline | lower }} in {{ resume.basics.location }}." />
+    <link rel="canonical" href="{{ url | safe }}" />
+    <meta http-equiv="refresh" content="0; url={{ url | safe }}" />
+  </head>
+  <body>
+    <p><a href="{{ url | safe }}">Résumé</a></p>
+  </body>
+</html>

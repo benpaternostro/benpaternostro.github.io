@@ -2,6 +2,7 @@
 name = "Ben Paternostro"
 headline = "Senior Software Engineer"
 short_bio = "Software engineer in Sydney, working at **Octet**."
+focus = "Full-stack product delivery, site reliability and test platforms." # Homepage. Cut from the summary below.
 location = "Sydney, Australia"
 timezone = "Australia/Sydney"
 website = "https://benpaternostro.com"
@@ -19,7 +20,7 @@ kind = "build"
 start_date = "Sep 2026"
 end_date = "Present"
 location = "Sydney, NSW, Australia"
-summary = "Full-stack engineer on Octet's finance platform (.NET Core, Vue.js, Blazor, SQL Server, AWS)."
+summary = "Full-stack engineer on Octet’s finance platform (.NET Core, Vue.js, Blazor, SQL Server, AWS)."
 highlights = [
   "Build and modernise features across .NET Core services, Vue.js and Blazor frontends, SQL Server workflows and API integrations",
   "Use Claude Code, Codex and Cursor for implementation, refactoring and tests, applying shared engineering standards and reviewing generated code"
@@ -105,7 +106,7 @@ summary = "Built multi-language quality platforms across a 100+ service ecosyste
 highlights = [
   "Implemented Pact contract testing across more than a dozen services in multiple languages",
   "Rolled out visual regression testing to cut customer-reported UI defects and built k6 load testing with production traffic replay",
-  "Delivered company-wide framework training and handovers; received the 'Hidden Value' award"
+  "Delivered company-wide framework training and handovers; received the ‘Hidden Value’ award"
 ]
 
 [[experience]]

@@ -43,41 +43,35 @@
 
 {% block content %}
 {% set resume = load_data(path="data/resume.toml") %}
-<section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">{{ resume.basics.name }}</h1>
-  <p>{{ resume.basics.short_bio | markdown(inline=true) | safe }}</p>
-  <nav class="links" aria-label="Links">
-    <a href="{{ get_url(path='@/resume-print.md') }}">Résumé</a>
-    <a href="mailto:{{ resume.basics.email }}">Email</a>
-    {% for link in resume.links %}
-    <a href="{{ link.url | safe }}">{{ link.label }}</a>
-    {% endfor %}
-  </nav>
-</section>
+<main class="page" id="main">
+  <header>
+    <h1>{{ resume.basics.name }}</h1>
+    <p>{{ resume.basics.short_bio | replace(from="**", to="") }}</p>
+    <p class="focus">{{ resume.basics.focus }}</p>
+    <nav class="links" aria-label="Links">
+      <a href="{{ get_url(path='@/resume.md') }}">Résumé</a>
+      <a href="mailto:{{ resume.basics.email }}">Email</a>
+      {% for link in resume.links %}<a href="{{ link.url | safe }}">{{ link.label }}</a>{% endfor %}
+    </nav>
+  </header>
 
-<section class="career" id="career" aria-labelledby="career-h">
-  <h2 class="sec-h" id="career-h">Career</h2>
-  <ol class="jobs" aria-label="Career, most recent first">
+  <h2 class="vh" id="career-h">Career</h2>
+  <ol class="jobs" role="list" aria-labelledby="career-h">
     {% set_global previous_group = "" %}
     {% for item in resume.experience %}
     {% set group = item.timeline_group | default(value="") %}
     {% if not group or group != previous_group %}
-      {% if group %}
-        {% set roles = resume.experience | filter(attribute="timeline_group", value=group) %}
-      {% else %}
-        {% set roles = [item] %}
-      {% endif %}
-      {% set oldest = roles | last %}
-      {% set start_year = oldest.start_date | split(pat=" ") | last %}
-      {% set end_year = item.end_date | split(pat=" ") | last %}
-      {% set is_current = item.end_date == "Present" %}
-      <li>
-        <span class="co">{{ item.short_company | default(value=item.company) }}</span>
-        <span class="yr"><time datetime="{{ start_year }}">{{ start_year }}</time>{% if is_current %} to now{% elif end_year != start_year %} to {{ end_year }}{% endif %}</span>
-      </li>
+    {% if group %}{% set roles = resume.experience | filter(attribute="timeline_group", value=group) %}{% else %}{% set roles = [item] %}{% endif %}
+    {% set oldest = roles | last %}
+    {% set start_year = oldest.start_date | split(pat=" ") | last %}
+    {% set end_year = item.end_date | split(pat=" ") | last %}
+    <li>
+      <span class="company">{{ item.short_company | default(value=item.company) }}</span>
+      <span class="years"><time datetime="{{ start_year }}">{{ start_year }}</time>{% if item.end_date == "Present" %} to now{% elif end_year != start_year %} to {{ end_year }}{% endif %}</span>
+    </li>
     {% endif %}
     {% set_global previous_group = group %}
     {% endfor %}
   </ol>
-</section>
+</main>
 {% endblock content %}

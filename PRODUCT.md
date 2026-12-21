@@ -8,15 +8,13 @@ web
 
 ## Product Purpose
 
-A personal résumé and portfolio for Ben Paternostro, a software engineer
-in Sydney, Australia. "Trace", in the "Riso" look, is the selected design
-(14 November 2026). It keeps the page and wording of "Proof first"
-(10 November 2026) and replaces Chronicle.
+A résumé site for Ben Paternostro, a software engineer in Sydney, Australia.
+The design is quiet and minimal (December 2026): white page, black ink, one text size and a slightly larger name.
 
 ## Users
 
-Working assumption: engineering hiring managers and peers
-evaluating Ben's experience and independent work. Audience emphasis is open.
+Working assumption: engineering hiring managers, recruiters and peers
+looking up Ben's experience.
 
 ## Positioning
 
@@ -26,29 +24,22 @@ engineering, and site reliability engineering.
 
 ## Capabilities and Constraints
 
-The production website uses Zola, Tera templates, hand-written CSS, one
-hand-written script, and GitHub Pages. The résumé data and print route are
-preserved.
-Email, LinkedIn, the print résumé, and the independent Angla project are real links.
-The user wants striking effects that work on phone and desktop, brief copy, and
-nothing that is hard to read. Copy is first person, plain and modest: no taglines
-and no em dashes. The homepage opens with a short introduction and a "Now" block,
-then the career as native expandable rows drawn as bars on one time axis,
-the Angla side project, toolkit, and contact. There is one light look, with no
-dark version and no saved settings.
-All eleven roles remain available; roles at the same employer share a row.
+The production website uses Zola, Tera templates, hand-written CSS and GitHub
+Pages, with no JavaScript. Everything on it comes from `data/resume.toml`.
+Email, LinkedIn, the résumé, its Word file and its PDF are the only links.
+Copy is plain and modest: no taglines and no em dashes. There is one light look,
+with no dark version and no saved settings.
+The homepage says what Ben does in one line and lists seven employers with their
+years. The résumé has all eleven roles, grouped by employer.
+Side projects, GitHub links and writing were removed at Ben's request
+(21 December 2026).
 
 ## Evidence on Hand
 
 - `data/resume.toml`: source of truth for identity, roles, dates, achievements,
-  skills, education, and the Angla description.
-- `assets/angla-app.jpg`: browser capture of Angla’s public example dashboard
-  on 6 October 2026. The forecast data is illustrative.
-- `assets/README.md`: screenshot provenance; Zola publishes an optimized WebP.
+  skills and education.
 
 ## Accessibility & Inclusion
 
 Keep readable contrast, semantic structure, keyboard navigation, visible focus,
-responsive layouts, and reduced-motion support. Native disclosures work without
-JavaScript, and so does the whole page: the script only adds the bars, the lines
-and the clock. Size interpolation enhances motion in supporting browsers.
+48 px tap targets and layouts that work from 320 px up.

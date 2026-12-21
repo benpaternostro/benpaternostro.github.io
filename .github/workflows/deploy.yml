@@ -15,6 +15,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check the resume PDF is up to date
+        run: python3 scripts/build_resume_pdf.py --check
+
       - name: Build resume .docx
         run: python3 scripts/build_resume_docx.py
 

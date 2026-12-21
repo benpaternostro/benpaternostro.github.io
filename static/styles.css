@@ -1,18 +1,16 @@
 @font-face {
   font-family: "Literata";
-  src: url("/fonts/literata-var.woff2") format("woff2");
-  font-weight: 400 700;
+  src: url("fonts/literata-var.woff2") format("woff2");
+  font-weight: 200 900;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
   color-scheme: only light;
-  --bg: #ffffff;
+  --paper: #ffffff;
   --ink: #111111;
-  --muted: #595956;
-  --rule: #e8e8e4;
-  --font: "Literata", Georgia, serif;
+  --soft: #595956;
 }
 
 *,
@@ -22,157 +20,393 @@
 }
 
 html {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font);
   -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Literata", Georgia, serif;
 }
+
+/* One text size on every page, and a slightly larger name. Weight, grey and
+   space do the rest. */
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-size: 16.5px;
-  line-height: 1.58;
+  font-size: clamp(1rem, 4.15vw, 1.0625rem);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 1.4em;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .skip {
   position: absolute;
   left: -9999px;
   top: 8px;
-  z-index: 100;
-  background: var(--ink);
-  color: var(--bg);
   padding: 10px 16px;
-  text-decoration: none;
-  font-weight: 600;
+  background: var(--ink);
+  color: var(--paper);
 }
+
 .skip:focus {
   left: 16px;
 }
 
-.wrap {
-  flex: 1;
-  width: 100%;
-  max-width: 580px;
+@media screen {
+  .print-only {
+    display: none;
+  }
+}
+
+.page {
+  max-width: 34rem;
   margin: 0 auto;
-  padding: 88px 24px 72px;
+  padding: 44px 24px 24px;
 }
 
-.hero {
-  margin-bottom: 36px;
+.page h1 + p {
+  max-width: 17em;
+  margin-top: 0.3em;
 }
 
-.hero h1 {
-  margin: 0 0 12px;
-  font-size: clamp(28px, 4.2vw, 35px);
-  font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
-}
-
-.hero p {
-  margin: 0 0 18px;
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--ink);
-}
-
-.hero strong {
-  font-weight: 600;
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 20px;
-}
-
-.links a {
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 400;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  display: inline-flex;
-  align-items: center;
-  min-width: 44px;
-  min-height: 44px;
-}
-
-.links a:hover {
-  text-decoration-thickness: 2px;
-}
-
-.career {
-  padding-top: 32px;
-  border-top: 1px solid var(--rule);
-}
-
-.sec-h {
-  margin: 0 0 14px;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.jobs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.jobs li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.jobs li:first-child {
-  border-top: 1px solid var(--rule);
-}
-
-.co {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.yr {
-  font-size: 14px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+/* Breaks before "in Sydney", never after "in" */
+.screen-only {
   white-space: nowrap;
 }
 
-a:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+.focus {
+  margin-top: 0.5em;
 }
 
-@media (max-width: 720px) {
-  .wrap {
-    padding: 40px 20px 56px;
+.links {
+  --half-gap: clamp(4px, 12.5vw - 36px, 11px);
+  display: flex;
+  flex-wrap: wrap;
+  margin: 6px calc(-1 * var(--half-gap)) 0;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: var(--half-gap);
+}
+
+/* Homepage list */
+
+.jobs {
+  margin-top: 28px;
+}
+
+.jobs li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-bottom: 10px;
+}
+
+.years,
+.dates {
+  color: var(--soft);
+}
+
+.years,
+.dates {
+  font-variant-numeric: tabular-nums;
+}
+
+/* As wide as "2025 to 2026", so "2026 to now" starts in line with the rest */
+.years {
+  min-width: 6.05em;
+}
+
+/* Résumé */
+
+.resume header .summary {
+  margin-top: 16px;
+}
+
+.part {
+  margin-top: 44px;
+}
+
+.part h2 {
+  margin-bottom: 18px;
+}
+
+.entry + .entry {
+  margin-top: 32px;
+}
+
+.role + .role {
+  margin-top: 20px;
+}
+
+.entry h4 {
+  color: var(--soft);
+}
+
+.role p,
+.role ul {
+  margin-top: 6px;
+}
+
+.role ul {
+  padding-left: 1.3em;
+  list-style: disc;
+}
+
+.role li + li,
+.skills div + div {
+  margin-top: 6px;
+}
+
+.skills dt,
+.skills dd {
+  display: inline;
+}
+
+.skills dt {
+  color: var(--soft);
+}
+
+/* Computers: years hang in the margin, the name lines up with the companies */
+
+@media screen and (min-width: 900px) {
+  html {
+    /* The résumé scrolls and the homepage does not. Keeps the name in one place. */
+    scrollbar-gutter: stable;
   }
-  .hero {
-    margin-bottom: 28px;
+
+  body {
+    font-size: clamp(1.125rem, 0.9rem + 0.35vw, 1.375rem);
   }
-  .career {
-    padding-top: 24px;
+
+  .page {
+    display: grid;
+    grid-template-columns: 9.8em minmax(0, 32em);
+    justify-content: center;
+    column-gap: 1.7em;
+    max-width: none;
+    padding-block: 17vh 72px;
+  }
+
+  .page header {
+    grid-column: 2;
+  }
+
+  .page h1 + p {
+    max-width: none;
+  }
+
+  .focus {
+    margin-top: 0;
+  }
+
+  .jobs {
+    grid-column: 1 / -1;
+    margin-top: 48px;
+  }
+
+  .jobs li {
+    grid-template-columns: 9.8em minmax(0, 1fr);
+    column-gap: 1.7em;
+    margin-bottom: 0.65em;
+  }
+
+  .company {
+    grid-area: 1 / 2;
+  }
+
+  /* Against the names, so each year reads as part of its row */
+  .years {
+    grid-area: 1 / 1;
+    justify-self: end;
+  }
+
+  .dates {
+    text-align: right;
+  }
+
+  .part,
+  .entry,
+  .role {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 9.8em minmax(0, 1fr);
+    column-gap: 1.7em;
+  }
+
+  .part {
+    margin-top: 56px;
+  }
+
+  .part h2,
+  .entry > .line,
+  .skills,
+  .role > p,
+  .role > ul {
+    grid-column: 2;
+  }
+
+  .role > .line {
+    display: contents;
+  }
+
+  .role h4 {
+    grid-area: 1 / 2;
+  }
+
+  .role .dates {
+    grid-area: 1 / 1;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    scroll-behavior: auto;
+/* The printed résumé, two A4 pages. The PDF is made from this. */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body {
+    font-size: 9.75pt;
+    line-height: 1.42;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  .skip,
+  .links,
+  .screen-only {
+    display: none;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  h1 {
+    font-size: 17pt;
+    line-height: 1.2;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14pt;
+    margin-top: 3pt;
+  }
+
+  .entry h4 {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .resume header .summary {
+    margin-top: 7pt;
+  }
+
+  .part {
+    margin-top: 13pt;
+  }
+
+  .part h2 {
+    margin-bottom: 5pt;
+    font-size: 12pt;
+    break-after: avoid;
+  }
+
+  .entry h3 {
+    font-size: 10.25pt;
+  }
+
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 14pt;
+    break-after: avoid;
+  }
+
+  .entry + .entry {
+    margin-top: 9pt;
+  }
+
+  .role + .role {
+    margin-top: 6pt;
+  }
+
+  .role p,
+  .role ul {
+    margin-top: 1.5pt;
+  }
+
+  .role ul {
+    padding-left: 1.6em;
+  }
+
+  .role li + li,
+  .skills div + div {
+    margin-top: 1.5pt;
+  }
+
+  .entry {
+    break-inside: avoid;
   }
 }
