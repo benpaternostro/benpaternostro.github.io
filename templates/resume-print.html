@@ -156,16 +156,43 @@
         break-after: avoid;
         page-break-after: avoid;
       }
-      .role {
-        margin: 0 0 16px;
-        break-inside: avoid;
-        page-break-inside: avoid;
+      .role,
+      .company-group {
+        margin: 0 0 18px;
       }
+      .company-head,
       .role-head {
         display: flex;
         justify-content: space-between;
         gap: 6px 16px;
         align-items: baseline;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .company-head {
+        margin-bottom: 8px;
+      }
+      .company-name {
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .company-dates {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .company-roles {
+        border-left: 2px solid var(--rule);
+        padding-left: 14px;
+      }
+      .sub-role {
+        margin: 0 0 12px;
+      }
+      .sub-role:last-child {
+        margin-bottom: 0;
       }
       .role-title {
         font-weight: 700;
@@ -185,6 +212,8 @@
         font-size: 14px;
         color: #2b2b29;
         margin: 4px 0 5px;
+        break-after: avoid;
+        page-break-after: avoid;
       }
       ul {
         margin: 6px 0 0;
@@ -231,12 +260,17 @@
           padding: 24px 18px 32px;
           border: 0;
         }
+        .company-head,
         .role-head {
           flex-direction: column;
           gap: 2px;
         }
+        .company-dates,
         .role-dates {
           white-space: normal;
+        }
+        .company-roles {
+          padding-left: 12px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -263,17 +297,20 @@
         .headline { font-size: 10.5pt; margin-bottom: 5pt; }
         .contact { font-size: 9pt; margin-bottom: 8pt; }
         .contact a, li a { color: var(--ink); text-decoration: none; }
-        .summary, .role-title, .role-company, .role-summary, li, .skill-row {
+        .summary, .company-name, .role-title, .role-company, .role-summary, li, .skill-row {
           font-size: 9.5pt;
           line-height: 1.4;
         }
-        .role-dates { font-size: 9pt; }
+        .company-dates, .role-dates { font-size: 9pt; }
         h2 {
           font-size: 11pt;
           margin: 14pt 0 7pt;
           padding-bottom: 3pt;
         }
-        .role { margin-bottom: 10pt; }
+        .role, .company-group { margin-bottom: 11pt; }
+        .company-head { margin-bottom: 4pt; }
+        .company-roles { padding-left: 10pt; }
+        .sub-role { margin-bottom: 8pt; }
         li { margin-bottom: 2pt; }
         .skill-row { margin-bottom: 3pt; }
         @page { size: A4; margin: 14mm; }
@@ -312,7 +349,55 @@
 
       <section>
         <h2>Work Experience</h2>
+        {% set_global previous_group = "" %}
         {% for item in resume.experience %}
+        {% set group = item.timeline_group | default(value="") %}
+        {% if group %}
+          {% if group != previous_group %}
+            {% set roles = resume.experience | filter(attribute="timeline_group", value=group) %}
+            {% if roles | length > 1 %}
+              {% set newest = roles | first %}
+              {% set oldest = roles | last %}
+              <div class="company-group">
+                <div class="company-head">
+                  <span class="company-name">{{ newest.company }}</span>
+                  <span class="company-dates">{{ oldest.start_date }} - {{ newest.end_date }}</span>
+                </div>
+                <div class="company-roles">
+                  {% for sub in roles %}
+                  <div class="sub-role">
+                    <div class="role-head">
+                      <span class="role-title">{{ sub.role }}</span>
+                      <span class="role-dates">{{ sub.start_date }} - {{ sub.end_date }}</span>
+                    </div>
+                    {% if sub.summary %}<div class="role-summary">{{ sub.summary }}</div>{% endif %}
+                    {% if sub.highlights %}
+                    <ul>
+                      {% for h in sub.highlights %}<li>{{ h }}</li>{% endfor %}
+                    </ul>
+                    {% endif %}
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% else %}
+              <div class="role">
+                <div class="role-head">
+                  <div>
+                    <span class="role-title">{{ item.role }}</span><span class="role-company">, {{ item.company }}</span>
+                  </div>
+                  <div class="role-dates">{{ item.start_date }} - {{ item.end_date }}</div>
+                </div>
+                {% if item.summary %}<div class="role-summary">{{ item.summary }}</div>{% endif %}
+                {% if item.highlights %}
+                <ul>
+                  {% for h in item.highlights %}<li>{{ h }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endif %}
+        {% else %}
         <div class="role">
           <div class="role-head">
             <div>
@@ -327,6 +412,8 @@
           </ul>
           {% endif %}
         </div>
+        {% endif %}
+        {% set_global previous_group = group %}
         {% endfor %}
       </section>
 

@@ -102,6 +102,18 @@ def p_xml(
     return f"<w:p><w:pPr>{''.join(ppr)}</w:pPr>{inner}</w:p>"
 
 
+def group_experience(experience: list[dict]) -> list[tuple[str | None, list[dict]]]:
+    """Group consecutive roles sharing a non-empty timeline_group."""
+    groups: list[tuple[str | None, list[dict]]] = []
+    for item in experience:
+        gid = item.get("timeline_group") or None
+        if gid and groups and groups[-1][0] == gid:
+            groups[-1][1].append(item)
+        else:
+            groups.append((gid, [item]))
+    return groups
+
+
 def build_docx_bytes(resume: dict) -> bytes:
     basics = resume["basics"]
     hyperlinks: list[tuple[str, str]] = []
@@ -193,24 +205,8 @@ def build_docx_bytes(resume: dict) -> bytes:
     # Work Experience
     if resume.get("experience"):
         add_section_heading("Work Experience")
-        for idx, item in enumerate(resume["experience"]):
-            date_range = f"{item['start_date']} - {item['end_date']}"
-            head_inner = (
-                run_xml(item["role"], bold=True, size_pt=10.5, color=INK)
-                + run_xml(f", {item['company']}", size_pt=10.5, color=MUTED)
-                + "<w:r><w:tab/></w:r>"
-                + run_xml(date_range, size_pt=9.5, color=MUTED)
-            )
-            paragraphs.append(
-                p_xml(
-                    head_inner,
-                    before=0 if idx == 0 else 130,
-                    after=40,
-                    line=260,
-                    keep_next=True,
-                    right_tab=True,
-                )
-            )
+
+        def append_role_body(item: dict) -> None:
             if item.get("summary"):
                 paragraphs.append(
                     p_xml(
@@ -232,6 +228,64 @@ def build_docx_bytes(resume: dict) -> bytes:
                         bullet=True,
                     )
                 )
+
+        for grp_idx, (_gid, roles) in enumerate(group_experience(resume["experience"])):
+            if len(roles) > 1:
+                company = roles[0]["company"]
+                full_span = f"{roles[-1]['start_date']} - {roles[0]['end_date']}"
+                company_head = (
+                    run_xml(f"{company} ", bold=True, size_pt=11, color=INK)
+                    + "<w:r><w:tab/></w:r>"
+                    + run_xml(full_span, bold=True, size_pt=9.5, color=MUTED)
+                )
+                paragraphs.append(
+                    p_xml(
+                        company_head,
+                        before=0 if grp_idx == 0 else 150,
+                        after=40,
+                        line=260,
+                        keep_next=True,
+                        right_tab=True,
+                    )
+                )
+                for sub_idx, sub in enumerate(roles):
+                    sub_span = f"{sub['start_date']} - {sub['end_date']}"
+                    sub_head = (
+                        run_xml(f"{sub['role']} ", bold=True, size_pt=10, color=INK)
+                        + "<w:r><w:tab/></w:r>"
+                        + run_xml(sub_span, size_pt=9.5, color=MUTED)
+                    )
+                    paragraphs.append(
+                        p_xml(
+                            sub_head,
+                            before=20 if sub_idx == 0 else 90,
+                            after=35,
+                            line=260,
+                            keep_next=True,
+                            right_tab=True,
+                        )
+                    )
+                    append_role_body(sub)
+            else:
+                item = roles[0]
+                date_range = f"{item['start_date']} - {item['end_date']}"
+                head_inner = (
+                    run_xml(item["role"], bold=True, size_pt=10.5, color=INK)
+                    + run_xml(f", {item['company']} ", size_pt=10.5, color=MUTED)
+                    + "<w:r><w:tab/></w:r>"
+                    + run_xml(date_range, size_pt=9.5, color=MUTED)
+                )
+                paragraphs.append(
+                    p_xml(
+                        head_inner,
+                        before=0 if grp_idx == 0 else 140,
+                        after=40,
+                        line=260,
+                        keep_next=True,
+                        right_tab=True,
+                    )
+                )
+                append_role_body(item)
 
     # Education
     if resume.get("education"):

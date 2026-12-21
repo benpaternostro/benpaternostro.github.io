@@ -208,6 +208,14 @@ class BuiltSiteContracts(unittest.TestCase):
         for item in resume["experience"]:
             self.assertIn(item["role"], self.print_document.text)
             self.assertIn(item["company"], self.print_document.text)
+        # Multi-role employers group under one company header with their total span
+        for company, span in (
+            ("Greenstone Financial Services", "Mar 2025 - Aug 2026"),
+            ("Rokt", "Feb 2020 - Sep 2023"),
+            ("Medical Director", "Apr 2016 - Apr 2019"),
+        ):
+            self.assertIn(span, self.print_document.text)
+            self.assertEqual(1, self.print_html.count(f'<span class="company-name">{company}</span>'))
 
     def test_print_resume_is_ats_friendly_and_links_docx(self) -> None:
         self.assertNotIn("\u2014", self.print_html)
@@ -505,6 +513,25 @@ class ResumeDocxContracts(unittest.TestCase):
             self.assertIn(f"{item['start_date']} - {item['end_date']}", full_text)
             for highlight in item.get("highlights", []):
                 self.assertIn(highlight, full_text)
+
+        # <w:t>-only ATS parsers drop <w:tab/>; confirm zero glued headers and grouped spans
+        wt_only_lines = [
+            "".join(node.text or "" for node in p.findall(f".//{w}t"))
+            for p in doc.findall(f".//{w}p")
+        ]
+        wt_only_text = "\n".join(wt_only_lines)
+        for expected_line in (
+            "AI Software Engineer, Octet Sep 2026 - Present",
+            "Greenstone Financial Services Mar 2025 - Aug 2026",
+            "Senior Software Engineer Mar 2026 - Aug 2026",
+            "Senior Software QA Engineer Mar 2025 - Feb 2026",
+            "Rokt Feb 2020 - Sep 2023",
+            "Senior Site Reliability Engineer Feb 2023 - Sep 2023",
+            "Medical Director Apr 2016 - Apr 2019",
+        ):
+            self.assertIn(expected_line, wt_only_lines)
+        for glued in ("OctetSep", "ServicesMar", "RoktFeb", "DirectorApr", "EngineerMar", "EngineerFeb"):
+            self.assertNotIn(glued, wt_only_text)
 
 
 if __name__ == "__main__":
