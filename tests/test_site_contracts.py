@@ -8,7 +8,6 @@ import sys
 import tempfile
 import tomllib
 import unittest
-from urllib.parse import urlsplit
 from xml.etree import ElementTree
 import zipfile
 
@@ -84,8 +83,7 @@ class ResumeDataContracts(unittest.TestCase):
 
     def test_introduction_is_plain_and_concise(self) -> None:
         basics = self.resume["basics"]
-        self.assertIn("**Octet**", basics.get("short_bio", ""))
-        self.assertIn("Sydney", basics.get("short_bio", ""))
+        self.assertEqual("Software engineer in Sydney, working at **Octet**.", basics.get("short_bio", ""))
         self.assertTrue(basics["summary"].startswith("Software engineer with 10 years"))
 
     def test_resume_stays_within_two_page_budget(self) -> None:
@@ -124,38 +122,28 @@ class BuiltSiteContracts(unittest.TestCase):
 
     def test_homepage_has_minimal_identity_and_links(self) -> None:
         self.assertIn("Ben Paternostro", self.home.text)
-        self.assertIn("<strong>Octet</strong>", self.home_html)
-        self.assertIn("test automation and site reliability", self.home.text)
+        self.assertIn("Software engineer in Sydney, working at <strong>Octet</strong>.", self.home_html)
         self.assertNotIn("**", self.home_html)
-        self.assertIn("mailto:contact@benpaternostro.com", self.home.links)
-        self.assertIn("https://benpaternostro.com/resume/print/", self.home.links)
-        self.assertIn("https://www.linkedin.com/in/benpaternostro", self.home.links)
-        self.assertIn("https://github.com/benpaternostro", self.home.links)
-        self.assertNotIn("fishmore", self.home_html.lower())
-        self.assertNotIn("angla.xyz", self.home_html)
-
-    def test_homepage_links_at_most_three_pinned_repos(self) -> None:
-        pins = json.loads((ROOT / "data/pinned.json").read_text(encoding="utf-8"))
-        repo_links = [
-            link for link in self.home.links if link.startswith("https://github.com/benpaternostro/")
-        ]
-        self.assertEqual([pin["url"] for pin in pins[:3]], repo_links)
-        self.assertLessEqual(len(repo_links), 3)
-        for pin in pins[:3]:
-            self.assertIn(pin["name"], self.home.text)
-
-    def test_pinned_repo_descriptions_stay_short(self) -> None:
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import fetch_pins
-
-        self.assertEqual("Your Claude usage, where you can see it", fetch_pins.short("Your Claude usage, where you can see it"))
         self.assertEqual(
-            "Solunar bite times calculator for fishing",
-            fetch_pins.short("Solunar bite times calculator for fishing - major/minor feeding periods, sun/moon times"),
+            [
+                "#main",
+                "https://benpaternostro.com/resume/print/",
+                "mailto:contact@benpaternostro.com",
+                "https://www.linkedin.com/in/benpaternostro",
+            ],
+            self.home.links,
         )
-        nodes = [{"name": f"r{i}", "url": f"https://github.com/benpaternostro/r{i}", "description": None, "isPrivate": i == 0} for i in range(6)]
-        picked = fetch_pins.pick({"data": {"user": {"pinnedItems": {"nodes": nodes}}}})
-        self.assertEqual(["r1", "r2", "r3"], [repo["name"] for repo in picked])
+        self.assertNotIn("fishmore", self.home_html.lower())
+        self.assertNotIn("angla.xyz", self.home_html.lower())
+        self.assertNotIn("github.com", self.home_html.lower())
+        self.assertNotIn("/writing/", self.home_html.lower())
+
+    def test_writing_and_pinned_repo_sections_are_removed(self) -> None:
+        site = built_site()
+        self.assertFalse((site / "writing").exists())
+        self.assertFalse((ROOT / "content/writing").exists())
+        self.assertFalse((ROOT / "data/pinned.json").exists())
+        self.assertFalse((ROOT / "scripts/fetch_pins.py").exists())
 
     def test_homepage_lists_seven_companies_newest_first(self) -> None:
         self.assertEqual(["2026", "2025", "2024", "2023", "2020", "2019", "2016"], self.home.years)
@@ -194,8 +182,7 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertEqual("https://benpaternostro.com", person["url"])
         self.assertEqual("Octet", person["worksFor"]["name"])
         self.assertEqual("AI Software Engineer", person["jobTitle"])
-        self.assertIn("https://www.linkedin.com/in/benpaternostro", person["sameAs"])
-        self.assertIn("https://github.com/benpaternostro", person["sameAs"])
+        self.assertEqual(["https://www.linkedin.com/in/benpaternostro"], person["sameAs"])
 
     def test_every_fragment_link_resolves(self) -> None:
         for link in self.home.links:
@@ -226,17 +213,20 @@ class BuiltSiteContracts(unittest.TestCase):
         self.assertNotIn("&mdash;", self.print_html)
         self.assertNotIn("<table", self.print_html)
         self.assertNotIn("<img", self.print_html)
-        for heading in ("Work Experience", "Skills", "Education", "Projects"):
+        for heading in ("Work Experience", "Skills", "Education"):
             self.assertIn(heading, self.print_document.text)
         self.assertLess(
             self.print_html.index("<h2>Work Experience</h2>"),
             self.print_html.index("<h2>Skills</h2>"),
         )
+        self.assertNotIn("<h2>Projects</h2>", self.print_html)
         self.assertNotIn("Honours & Awards", self.print_document.text)
         self.assertNotIn("Selected Projects", self.print_document.text)
         self.assertNotIn("Honors & Awards", self.print_document.text)
+        self.assertNotIn("fishmore", self.print_html.lower())
+        self.assertNotIn("github.com", self.print_html.lower())
+        self.assertNotIn("/writing/", self.print_html.lower())
         self.assertIn("linkedin.com/in/benpaternostro", self.print_document.text)
-        self.assertIn("github.com/benpaternostro", self.print_document.text)
         self.assertIn("(2015)", self.print_document.text)
         self.assertNotIn("2015 - 2015", self.print_document.text)
         self.assertNotIn("2015\u20132015", self.print_document.text)
@@ -343,88 +333,6 @@ class LookContracts(unittest.TestCase):
         self.assertNotIn("localStorage", self.home_html)
 
 
-class WritingSectionContracts(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        site = built_site()
-        cls.list_html = (site / "writing/index.html").read_text()
-        cls.home_html = (site / "index.html").read_text()
-        cls.feed = site / "writing/atom.xml"
-        posts = list((ROOT / "content/writing").glob("*.md")) + list(
-            (ROOT / "content/writing").glob("*/index.md")
-        )
-        cls.published = [
-            path for path in posts
-            if path.name != "_index.md" and "draft = true" not in path.read_text()
-        ]
-
-    def test_writing_list_and_feed_are_built(self) -> None:
-        self.assertIn('<h1 class="page-h">Writing</h1>', self.list_html)
-        ElementTree.parse(self.feed)
-        self.assertIn("/writing/atom.xml", self.list_html)
-
-    def test_homepage_mentions_writing_only_once_a_post_is_published(self) -> None:
-        links = Document(self.home_html).links
-        has_writing_link = any(urlsplit(link).path == "/writing/" for link in links)
-        self.assertEqual(bool(self.published), has_writing_link)
-
-    def test_writing_pages_ship_zero_javascript_and_no_em_dashes(self) -> None:
-        pages = [built_site() / "writing/index.html"] + [
-            built_site() / "writing" / (path.parent.name if path.name == "index.md" else path.stem) / "index.html"
-            for path in self.published
-        ]
-        for page in pages:
-            html = page.read_text()
-            self.assertNotIn("\u2014", html, page)
-            self.assertNotIn("&mdash;", html, page)
-            self.assertNotIn("<script", html, page)
-
-    def test_writing_pages_publish_complete_link_preview_metadata(self) -> None:
-        site = built_site()
-        pages = [site / "writing/index.html"] + [
-            site / "writing" / (path.parent.name if path.name == "index.md" else path.stem) / "index.html"
-            for path in self.published
-        ]
-        for page in pages:
-            html = page.read_text()
-            match = re.search(r'property="og:image" content="(https://benpaternostro\.com/[^"]+)"', html)
-            self.assertIsNotNone(match, f"{page}: missing og:image")
-            image_url = match.group(1)
-            for needle in (
-                'property="og:title"',
-                'property="og:description"',
-                'property="og:url"',
-                f'property="og:image:secure_url" content="{image_url}"',
-                'property="og:image:type" content="image/png"',
-                'property="og:image:width" content="1200"',
-                'property="og:image:height" content="630"',
-                'property="og:image:alt"',
-                'name="twitter:card" content="summary_large_image"',
-                'name="twitter:title"',
-                'name="twitter:description"',
-                f'name="twitter:image" content="{image_url}"',
-                'name="twitter:image:alt"',
-            ):
-                self.assertIn(needle, html, f"{page}: missing {needle}")
-            asset = site / urlsplit(image_url).path.lstrip("/")
-            self.assertTrue(asset.is_file(), f"{page}: missing built asset {asset}")
-            image = asset.read_bytes()
-            self.assertEqual(b"\x89PNG\r\n\x1a\n", image[:8], asset)
-            self.assertEqual((1200, 630), struct.unpack_from(">II", image, 16), asset)
-            self.assertLess(len(image), 300_000, asset)
-
-        router_html = (site / "writing/hermes-complexity-routing/index.html").read_text()
-        self.assertIn(
-            'property="og:image" content="https://benpaternostro.com/writing/hermes-complexity-routing/og.png"',
-            router_html,
-        )
-
-    def test_home_writing_option_is_valid(self) -> None:
-        with (ROOT / "config.toml").open("rb") as source:
-            config = tomllib.load(source)
-        self.assertIn(config["extra"]["home_writing"], {"link", "list", "top", "link+top", "link+career", "link+side"})
-
-
 class ResumeDocxContracts(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -481,7 +389,7 @@ class ResumeDocxContracts(unittest.TestCase):
             if rel.attrib.get("TargetMode") == "External"
         }
         hyperlinks = doc.findall(f".//{w}hyperlink")
-        self.assertGreaterEqual(len(hyperlinks), 4)
+        self.assertEqual(3, len(hyperlinks))
         for link in hyperlinks:
             rid = link.attrib.get(f"{r}id")
             self.assertIn(rid, rel_ids)
@@ -505,15 +413,17 @@ class ResumeDocxContracts(unittest.TestCase):
             self.resume["basics"]["email"],
             "benpaternostro.com",
             "linkedin.com/in/benpaternostro",
-            "github.com/benpaternostro",
             "Work Experience",
             "Skills",
             "Education",
-            "Projects",
             "(2015)",
         ):
             self.assertIn(expected, full_text)
+        self.assertNotIn("Projects", full_text)
         self.assertNotIn("Honours & Awards", full_text)
+        self.assertNotIn("fishmore", full_text.lower())
+        self.assertNotIn("github.com", full_text.lower())
+        self.assertNotIn("/writing/", full_text.lower())
         self.assertLess(full_text.index("Work Experience"), full_text.index("Skills"))
         for skill in self.resume["skills"]:
             self.assertIn(skill["name"], full_text)

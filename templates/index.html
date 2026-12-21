@@ -43,13 +43,11 @@
 
 {% block content %}
 {% set resume = load_data(path="data/resume.toml") %}
-{% set writing = get_section(path="writing/_index.md") %}
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title">{{ resume.basics.name }}</h1>
   <p>{{ resume.basics.short_bio | markdown(inline=true) | safe }}</p>
   <nav class="links" aria-label="Links">
     <a href="{{ get_url(path='@/resume-print.md') }}">Résumé</a>
-    {% if writing.pages and config.extra.home_writing in ["link", "link+top", "link+career", "link+side"] %}<a href="{{ get_url(path='@/writing/_index.md') }}">Writing</a>{% endif %}
     <a href="mailto:{{ resume.basics.email }}">Email</a>
     {% for link in resume.links %}
     <a href="{{ link.url | safe }}">{{ link.label }}</a>
@@ -57,59 +55,29 @@
   </nav>
 </section>
 
-{% if writing.pages and config.extra.home_writing in ["top", "link+top"] %}{% set place = "top" %}{% include "partials/home-writing.html" %}{% endif %}
-
-<div class="cols">
-  <div class="col-main">
-  <section id="career" aria-labelledby="career-h">
-    <h2 class="sec-h" id="career-h">Career</h2>
-    <ol class="jobs" aria-label="Career, most recent first">
-      {% set_global previous_group = "" %}
-      {% for item in resume.experience %}
-      {% set group = item.timeline_group | default(value="") %}
-      {% if not group or group != previous_group %}
-        {% if group %}
-          {% set roles = resume.experience | filter(attribute="timeline_group", value=group) %}
-        {% else %}
-          {% set roles = [item] %}
-        {% endif %}
-        {% set oldest = roles | last %}
-        {% set start_year = oldest.start_date | split(pat=" ") | last %}
-        {% set end_year = item.end_date | split(pat=" ") | last %}
-        {% set is_current = item.end_date == "Present" %}
-        <li>
-          <span class="co">{{ item.short_company | default(value=item.company) }}</span>
-          <span class="yr"><time datetime="{{ start_year }}">{{ start_year }}</time>{% if is_current %} to now{% elif end_year != start_year %} to {{ end_year }}{% endif %}</span>
-        </li>
+<section class="career" id="career" aria-labelledby="career-h">
+  <h2 class="sec-h" id="career-h">Career</h2>
+  <ol class="jobs" aria-label="Career, most recent first">
+    {% set_global previous_group = "" %}
+    {% for item in resume.experience %}
+    {% set group = item.timeline_group | default(value="") %}
+    {% if not group or group != previous_group %}
+      {% if group %}
+        {% set roles = resume.experience | filter(attribute="timeline_group", value=group) %}
+      {% else %}
+        {% set roles = [item] %}
       {% endif %}
-      {% set_global previous_group = group %}
-      {% endfor %}
-    </ol>
-  </section>
-  {% if writing.pages and config.extra.home_writing == "link+career" %}{% set place = "career" %}{% include "partials/home-writing.html" %}{% endif %}
-  </div>
-
-  {% set pins = load_data(path="data/pinned.json") | slice(end=3) %}
-  {% set has_side_writing = writing.pages and config.extra.home_writing == "link+side" %}
-  {% if has_side_writing or pins %}
-  <div class="col-side">
-    {% if has_side_writing %}{% set place = "side" %}{% include "partials/home-writing.html" %}{% endif %}
-    {% if pins %}
-    <section id="projects"{% if has_side_writing %} class="side-after"{% endif %} aria-labelledby="proj-h">
-      <h2 class="sec-h" id="proj-h">Open source</h2>
-      <ul class="repos" aria-label="Pinned repositories">
-        {% for pin in pins %}
-        <li>
-          <a class="repo-link" href="{{ pin.url | safe }}">{{ pin.name }}</a>
-          {% if pin.note %}<p class="repo-desc">{{ pin.note }}</p>{% endif %}
-        </li>
-        {% endfor %}
-      </ul>
-    </section>
+      {% set oldest = roles | last %}
+      {% set start_year = oldest.start_date | split(pat=" ") | last %}
+      {% set end_year = item.end_date | split(pat=" ") | last %}
+      {% set is_current = item.end_date == "Present" %}
+      <li>
+        <span class="co">{{ item.short_company | default(value=item.company) }}</span>
+        <span class="yr"><time datetime="{{ start_year }}">{{ start_year }}</time>{% if is_current %} to now{% elif end_year != start_year %} to {{ end_year }}{% endif %}</span>
+      </li>
     {% endif %}
-  </div>
-  {% endif %}
-</div>
-
-{% if writing.pages and config.extra.home_writing in ["list", "link"] %}{% set place = "bottom" %}{% include "partials/home-writing.html" %}{% endif %}
+    {% set_global previous_group = group %}
+    {% endfor %}
+  </ol>
+</section>
 {% endblock content %}

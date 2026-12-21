@@ -1,7 +1,7 @@
 [basics]
 name = "Ben Paternostro"
 headline = "Senior Software Engineer"
-short_bio = "Software engineer in Sydney. Building full-stack features at **Octet**. Before that, feature delivery, test automation and site reliability at Greenstone and Rokt."
+short_bio = "Software engineer in Sydney, working at **Octet**."
 location = "Sydney, Australia"
 timezone = "Australia/Sydney"
 website = "https://benpaternostro.com"
@@ -11,10 +11,6 @@ summary = "Software engineer with 10 years across full-stack product delivery, s
 [[links]]
 label = "LinkedIn"
 url = "https://www.linkedin.com/in/benpaternostro"
-
-[[links]]
-label = "GitHub"
-url = "https://github.com/benpaternostro"
 
 [[experience]]
 company = "Octet"
@@ -184,8 +180,3 @@ keywords = ["Playwright", "Test-Driven Development", "Visual Regression", "Contr
 [[skills]]
 name = "AI Tooling"
 keywords = ["Claude Code", "Codex", "Cursor", "GitHub Copilot", "MCP", "Agent Skills"]
-
-[[projects]]
-name = "Model router for Hermes Agent"
-summary = "Wrote a plugin for the open-source Hermes Agent framework that uses Google's Gemini Decisions API to classify chat messages and route between lighter and heavier models, with rule-based floors and a timeout fallback. Replayed 98 real messages: 550 ms median latency, under a cent total, model changed on 17, showing where my own rules overruled correct calls."
-url = "https://benpaternostro.com/writing/hermes-complexity-routing/"
